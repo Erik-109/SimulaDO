@@ -1,0 +1,599 @@
+<div class="space-y-3.5 animate-fade-up flex flex-col pb-8">
+  <!-- 1. Top Header Bar (Compacto, solo navegación e información) -->
+  <div class="bg-white rounded-xl px-4 py-2.5 sm:px-5 sm:py-2.5 shadow-xs border border-slate-200/60 flex items-center gap-3">
+    <!-- Navigation back button -->
+    <a routerLink="/admin/usuarios"
+       class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition-colors shrink-0 shadow-xs"
+       title="Volver a Usuarios">
+      <span class="material-symbols-outlined text-[17px]">arrow_back</span>
+    </a>
+
+    <!-- Title + Badges -->
+    <div class="flex flex-wrap items-center gap-2">
+      <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 mr-1">
+        Detalle de Usuario
+      </h1>
+
+      @if (usuario(); as u) {
+        <span class="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+          {{ u.id }}
+        </span>
+
+        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider"
+              [ngClass]="u.rol === 'admin' ? 'bg-indigo-50 text-indigo-700 border border-indigo-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'">
+          {{ u.rol }}
+        </span>
+
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold"
+              [ngClass]="u.estado === 'activo' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'">
+          <span class="w-1.5 h-1.5 rounded-full" [ngClass]="u.estado === 'activo' ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+          {{ u.estado === 'activo' ? 'Activo' : 'Inactivo' }}
+        </span>
+      }
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="bg-white rounded-xl p-10 border border-slate-200/60 shadow-xs flex flex-col items-center justify-center text-slate-400 gap-2">
+      <span class="material-symbols-outlined animate-spin text-2xl text-primary">progress_activity</span>
+      <p class="text-xs font-medium">Cargando usuario...</p>
+    </div>
+  } @else if (error()) {
+    <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 flex items-center justify-between text-xs">
+      <span>{{ error() }}</span>
+      <a routerLink="/admin/usuarios" class="font-semibold underline">Volver al listado</a>
+    </div>
+  } @else {
+    <!-- 2. Tabs Navigation (Pestañas: Datos del Docente / Exámenes) -->
+    <div class="bg-white rounded-xl p-1.5 shadow-xs border border-slate-200/60 grid grid-cols-2 gap-1.5">
+      <button type="button"
+              (click)="seleccionarPestana('datos')"
+              class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer select-none"
+              [ngClass]="pestanaActiva() === 'datos'
+                ? 'bg-primary text-white shadow-xs'
+                : 'bg-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+        <span class="material-symbols-outlined text-[18px]">person</span>
+        <span>Datos del Docente</span>
+      </button>
+
+      <button type="button"
+              (click)="seleccionarPestana('examenes')"
+              class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer select-none"
+              [ngClass]="pestanaActiva() === 'examenes'
+                ? 'bg-primary text-white shadow-xs'
+                : 'bg-transparent text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+        <span class="material-symbols-outlined text-[18px]">assignment</span>
+        <span>Exámenes</span>
+        @if (examenesCargados()) {
+          <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold"
+                [ngClass]="pestanaActiva() === 'examenes' ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600'">
+            {{ totalAsignados() }}
+          </span>
+        }
+      </button>
+    </div>
+
+    <!-- PESTAÑA 1: DATOS DEL DOCENTE -->
+    @if (pestanaActiva() === 'datos') {
+      <form [formGroup]="form" (ngSubmit)="guardar()" class="bg-white rounded-xl shadow-xs border border-slate-200/60 divide-y divide-slate-100 overflow-hidden">
+        
+        <!-- Sección 1: Información Personal -->
+        <div class="p-5 sm:p-6 space-y-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px] text-primary">person</span>
+            Información Personal
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Nombres -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Nombres <span class="text-red-500">*</span>
+              </label>
+              <input type="text"
+                     formControlName="nombres"
+                     placeholder="Nombres"
+                     class="w-full px-3 py-2 rounded-lg border text-sm transition-all focus:outline-none"
+                     [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary focus:ring-1 focus:ring-blue-100 text-slate-900' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'" />
+            </div>
+
+            <!-- Apellidos -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Apellidos
+              </label>
+              <input type="text"
+                     formControlName="apellidos"
+                     placeholder="Apellidos"
+                     class="w-full px-3 py-2 rounded-lg border text-sm transition-all focus:outline-none"
+                     [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary focus:ring-1 focus:ring-blue-100 text-slate-900' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'" />
+            </div>
+
+            <!-- DNI -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                DNI
+              </label>
+              <input type="text"
+                     formControlName="dni"
+                     placeholder="DNI"
+                     class="w-full px-3 py-2 rounded-lg border text-sm transition-all focus:outline-none"
+                     [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary focus:ring-1 focus:ring-blue-100 text-slate-900' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'" />
+            </div>
+
+            <!-- Celular -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Celular <span class="text-red-500">*</span>
+              </label>
+              <input type="text"
+                     formControlName="celular"
+                     placeholder="9 dígitos"
+                     class="w-full px-3 py-2 rounded-lg border text-sm transition-all focus:outline-none font-medium"
+                     [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary focus:ring-1 focus:ring-blue-100 text-slate-900' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección 2: Rol, Nivel y Estado -->
+        <div class="p-5 sm:p-6 space-y-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px] text-primary">school</span>
+            Rol y Estado en el Sistema
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <!-- Rol -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Rol
+              </label>
+              <div class="relative">
+                <select formControlName="rol"
+                        class="w-full px-3 py-2 rounded-lg border text-sm appearance-none focus:outline-none transition-all"
+                        [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary text-slate-900 cursor-pointer' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'">
+                  <option value="docente">Docente</option>
+                  <option value="admin">Administrador</option>
+                </select>
+                @if (modoEdicion()) {
+                  <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+                }
+              </div>
+            </div>
+
+            <!-- Nivel Académico -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Nivel Académico
+              </label>
+              <div class="relative">
+                <select formControlName="nivel"
+                        class="w-full px-3 py-2 rounded-lg border text-sm appearance-none focus:outline-none transition-all"
+                        [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary text-slate-900 cursor-pointer' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'">
+                  <option [ngValue]="null">Sin asignar</option>
+                  <option value="inicial">Inicial</option>
+                  <option value="primaria">Primaria</option>
+                  <option value="secundaria">Secundaria</option>
+                </select>
+                @if (modoEdicion()) {
+                  <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+                }
+              </div>
+            </div>
+
+            <!-- Estado -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Estado de la Cuenta
+              </label>
+              <div class="relative">
+                <select formControlName="estado"
+                        class="w-full px-3 py-2 rounded-lg border text-sm appearance-none focus:outline-none transition-all font-semibold"
+                        [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary text-slate-900 cursor-pointer' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'">
+                  <option value="activo">Activo</option>
+                  <option value="inactivo">Inactivo</option>
+                </select>
+                @if (modoEdicion()) {
+                  <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-[16px]">expand_more</span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sección 3: Credenciales de Acceso -->
+        <div class="p-5 sm:p-6 space-y-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[17px] text-primary">key</span>
+            Credenciales de Acceso
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Usuario -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Usuario (Login) <span class="text-red-500">*</span>
+              </label>
+              <input type="text"
+                     formControlName="usuario"
+                     placeholder="Usuario de acceso"
+                     class="w-full px-3 py-2 rounded-lg border text-sm transition-all focus:outline-none font-medium"
+                     [ngClass]="modoEdicion() ? 'bg-white border-slate-300 focus:border-primary focus:ring-1 focus:ring-blue-100 text-slate-900' : 'bg-slate-50/80 border-slate-200 text-slate-700 cursor-not-allowed'" />
+            </div>
+
+            <!-- Contraseña -->
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600">
+                Contraseña
+              </label>
+              @if (!modoEdicion()) {
+                <div class="relative">
+                  <input type="password"
+                         value="********"
+                         disabled
+                         class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50/80 text-slate-400 text-sm cursor-not-allowed tracking-widest font-mono" />
+                  <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">lock</span>
+                </div>
+              } @else {
+                <div class="relative">
+                  <input type="password"
+                         formControlName="password"
+                         placeholder="Nueva contraseña (dejar vacío para mantener)"
+                         class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-blue-100 transition-all placeholder:text-slate-400" />
+                  <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px]">password</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer con botones de acción -->
+        <div class="px-5 py-3.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          @if (!modoEdicion()) {
+            <button type="button"
+                    (click)="habilitarEdicion()"
+                    class="flex items-center gap-1.5 bg-primary hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-xs active:scale-[0.98] transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">edit</span>
+              Editar Usuario
+            </button>
+          } @else {
+            <button type="button"
+                    (click)="cancelarEdicion()"
+                    [disabled]="guardando()"
+                    class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors cursor-pointer shadow-xs">
+              Cancelar
+            </button>
+            <button type="submit"
+                    [disabled]="guardando()"
+                    class="flex items-center gap-1.5 px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs active:scale-[0.98] transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">save</span>
+              Guardar Cambios
+            </button>
+          }
+        </div>
+      </form>
+    }
+
+    <!-- PESTAÑA 2: EXÁMENES ASIGNADOS AL USUARIO -->
+    @if (pestanaActiva() === 'examenes') {
+      <div class="space-y-4">
+        @if (cargandoExamenes()) {
+          <div class="bg-white rounded-xl p-12 border border-slate-200/60 shadow-xs flex flex-col items-center justify-center text-slate-400 gap-2.5">
+            <span class="material-symbols-outlined animate-spin text-3xl text-primary">progress_activity</span>
+            <p class="text-xs font-medium text-slate-600">Consultando exámenes asignados al docente...</p>
+          </div>
+        } @else if (errorExamenes()) {
+          <div class="bg-red-50 border border-red-200 text-red-700 rounded-xl p-5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5 text-xs font-medium">
+              <span class="material-symbols-outlined text-red-500 text-[20px]">error</span>
+              <span>{{ errorExamenes() }}</span>
+            </div>
+            <button type="button"
+                    (click)="cargarExamenesDocente()"
+                    class="px-3 py-1.5 bg-white border border-red-200 text-red-700 text-xs font-semibold rounded-lg hover:bg-red-50 transition-colors shadow-xs">
+              Reintentar
+            </button>
+          </div>
+        } @else if (totalAsignados() === 0) {
+          <!-- Estado vacío si el docente no tiene exámenes -->
+          <div class="bg-white rounded-xl p-12 border border-slate-200/60 shadow-xs flex flex-col items-center justify-center text-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+              <span class="material-symbols-outlined text-[28px]">assignment_late</span>
+            </div>
+            <div class="space-y-1">
+              <h3 class="text-sm font-bold text-slate-800">Sin exámenes asignados</h3>
+              <p class="text-xs text-slate-500 max-w-sm">Este docente no tiene evaluaciones o simulacros asignados en la plataforma.</p>
+            </div>
+            <button type="button"
+                    (click)="abrirModalAgregarExamen()"
+                    class="mt-1 flex items-center gap-1.5 bg-primary hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg shadow-xs transition-all active:scale-[0.98] cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">add</span>
+              Agregar Examen
+            </button>
+          </div>
+        } @else {
+          <!-- Tarjetas de métricas rápidas con datos reales -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Asignados -->
+            <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200/60 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">assignment</span>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Asignados</p>
+                <p class="text-base font-bold text-slate-900">{{ totalAsignados() }}</p>
+              </div>
+            </div>
+
+            <!-- Rendidos / Finalizados -->
+            <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200/60 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">task_alt</span>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Rendidos</p>
+                <p class="text-base font-bold text-slate-900">{{ totalRendidos() }}</p>
+              </div>
+            </div>
+
+            <!-- Pendientes -->
+            <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200/60 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">pending_actions</span>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Pendientes</p>
+                <p class="text-base font-bold text-slate-900">{{ totalPendientes() }}</p>
+              </div>
+            </div>
+
+            <!-- Promedio -->
+            <div class="bg-white rounded-xl p-3.5 shadow-xs border border-slate-200/60 flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]">analytics</span>
+              </div>
+              <div>
+                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Promedio</p>
+                <p class="text-base font-bold text-slate-900">
+                  @if (promedioPuntaje()) {
+                    {{ promedioPuntaje() }} <span class="text-xs font-normal text-slate-400">/ 20</span>
+                  } @else {
+                    <span class="text-slate-400 text-sm font-normal">—</span>
+                  }
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de Exámenes Asignados Reales -->
+          <div class="bg-white rounded-xl shadow-xs border border-slate-200/60 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Exámenes Asignados</h3>
+              <button type="button"
+                      (click)="abrirModalAgregarExamen()"
+                      class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all active:scale-[0.98] cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                Agregar Examen
+              </button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse min-w-[700px]">
+                <thead>
+                  <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
+                    <th class="py-2.5 px-4">Examen / Evaluación</th>
+                    <th class="py-2.5 px-4 text-center">Duración</th>
+                    <th class="py-2.5 px-4 text-center">Intentos</th>
+                    <th class="py-2.5 px-4 text-center">Calificación</th>
+                    <th class="py-2.5 px-4 text-center">Estado</th>
+                    <th class="py-2.5 px-4 text-center w-14">Quitar</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+                  @for (ex of examenes(); track ex.asignacionId) {
+                    <tr class="hover:bg-slate-50/60 transition-colors">
+                      <!-- Título e ID -->
+                      <td class="py-3 px-4">
+                        <div class="font-bold text-slate-900">{{ ex.titulo }}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">ID Examen: {{ ex.examenId }}</div>
+                      </td>
+
+                      <!-- Duración -->
+                      <td class="py-3 px-4 text-center whitespace-nowrap text-slate-600 font-medium">
+                        {{ ex.duracionMinutos > 0 ? (ex.duracionMinutos + ' min') : 'Sin límite' }}
+                      </td>
+
+                      <!-- Intentos -->
+                      <td class="py-3 px-4 text-center font-semibold text-slate-600 whitespace-nowrap">
+                        {{ ex.ultimoIntento ? ex.ultimoIntento.numeroIntento : 0 }} / {{ ex.numIntentos }}
+                      </td>
+
+                      <!-- Calificación -->
+                      <td class="py-3 px-4 text-center whitespace-nowrap">
+                        @if (ex.ultimoIntento && ex.ultimoIntento.estado === 'finalizado') {
+                          <span class="font-bold text-sm" [ngClass]="ex.ultimoIntento.puntaje >= 14 ? 'text-emerald-700' : 'text-amber-700'">
+                            {{ ex.ultimoIntento.puntaje.toFixed(2) }}
+                          </span>
+                          <span class="text-[10px] text-slate-400"> / 20</span>
+                        } @else if (ex.ultimoIntento && ex.ultimoIntento.estado === 'enProceso') {
+                          <span class="text-blue-600 font-medium">En proceso</span>
+                        } @else {
+                          <span class="text-slate-400 font-medium">—</span>
+                        }
+                      </td>
+
+                      <!-- Estado -->
+                      <td class="py-3 px-4 text-center whitespace-nowrap">
+                        @if (ex.ultimoIntento?.estado === 'finalizado') {
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                            Rendido
+                          </span>
+                        } @else if (ex.ultimoIntento?.estado === 'enProceso') {
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                            En curso
+                          </span>
+                        } @else {
+                          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            Pendiente
+                          </span>
+                        }
+                      </td>
+
+                      <!-- Quitar Examen -->
+                      <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <button type="button"
+                                (click)="quitarExamen(ex)"
+                                class="w-7 h-7 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 inline-flex items-center justify-center transition-colors cursor-pointer"
+                                title="Quitar examen asignado">
+                          <span class="material-symbols-outlined text-[17px]">delete</span>
+                        </button>
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="6" class="py-8 text-center text-slate-400">
+                        No hay exámenes asignados a este docente.
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  }
+</div>
+
+<!-- Modal: Agregar Examen al Docente (Solo no asignados) -->
+<app-modal [abierto]="modalAgregarExamenAbierto()"
+           titulo="Agregar Examen al Docente"
+           tamano="4xl"
+           (cerrar)="cerrarModalAgregarExamen()">
+  <div class="space-y-4">
+    <!-- Buscador de exámenes -->
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+      <input type="text"
+             class="w-full bg-slate-50 border border-slate-200 pl-9 pr-8 py-2 text-sm text-slate-800 rounded-lg focus:outline-none focus:bg-white focus:border-primary transition-all placeholder:text-slate-400"
+             placeholder="Buscar examen por título o descripción..."
+             [value]="busquedaExamen()"
+             (input)="busquedaExamen.set($any($event.target).value)" />
+      @if (busquedaExamen()) {
+        <button type="button"
+                (click)="busquedaExamen.set('')"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                title="Limpiar búsqueda">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </button>
+      }
+    </div>
+
+    <!-- Contenedor de la Tabla de Exámenes Disponibles -->
+    <div class="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+      @if (cargandoDisponibles()) {
+        <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+          <span class="material-symbols-outlined animate-spin text-2xl text-primary">progress_activity</span>
+          <span class="text-xs font-medium text-slate-600">Buscando exámenes disponibles...</span>
+        </div>
+      } @else if (errorDisponibles()) {
+        <div class="p-6 text-center text-red-600 text-xs font-medium space-y-2">
+          <p>{{ errorDisponibles() }}</p>
+          <button type="button"
+                  (click)="cargarExamenesDisponibles()"
+                  class="px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 font-semibold shadow-xs transition-colors cursor-pointer">
+            Reintentar
+          </button>
+        </div>
+      } @else if (examenesDisponiblesFiltrados().length === 0) {
+        <div class="py-10 text-center text-slate-400 text-xs space-y-1">
+          <span class="material-symbols-outlined text-3xl block mb-1 text-slate-300">task_alt</span>
+          @if (busquedaExamen()) {
+            <p class="font-medium text-slate-600">No se encontraron exámenes que coincidan con la búsqueda.</p>
+          } @else {
+            <p class="font-medium text-slate-700">Todos los exámenes publicados ya han sido asignados a este docente.</p>
+            <p class="text-[11px] text-slate-400">No hay evaluaciones pendientes por asignar.</p>
+          }
+        </div>
+      } @else {
+        <div class="overflow-x-auto max-h-[60vh]">
+          <table class="w-full text-left border-collapse min-w-[650px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-400 text-[11px] font-semibold uppercase tracking-wider sticky top-0 bg-slate-50 z-10">
+                <th class="py-2.5 px-3 text-center w-10">#</th>
+                <th class="py-2.5 px-4">Examen / Evaluación</th>
+                <th class="py-2.5 px-4 text-center">Duración</th>
+                <th class="py-2.5 px-4 text-center">Intentos</th>
+                <th class="py-2.5 px-4 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+              @for (ex of examenesDisponiblesFiltrados(); track ex.id; let idx = $index) {
+                <tr class="hover:bg-slate-50/70 transition-colors">
+                  <!-- # -->
+                  <td class="py-3 px-3 text-center text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                    {{ idx + 1 }}
+                  </td>
+
+                  <!-- Título e ID -->
+                  <td class="py-3 px-4">
+                    <div class="font-bold text-slate-900">{{ ex.nombre }}</div>
+                    @if (ex.descripcion) {
+                      <div class="text-[11px] text-slate-500 line-clamp-1">{{ ex.descripcion }}</div>
+                    }
+                    <div class="text-[10px] text-slate-400 font-mono">ID: {{ ex.id }}</div>
+                  </td>
+
+                  <!-- Duración -->
+                  <td class="py-3 px-4 text-center whitespace-nowrap text-slate-600 font-medium">
+                    {{ ex.duracionMinutos > 0 ? (ex.duracionMinutos + ' min') : 'Sin límite' }}
+                  </td>
+
+                  <!-- Intentos -->
+                  <td class="py-3 px-4 text-center font-semibold text-slate-600 whitespace-nowrap">
+                    {{ ex.numIntentos }} {{ ex.numIntentos === 1 ? 'intento' : 'intentos' }}
+                  </td>
+
+                  <!-- Botón Asignar -->
+                  <td class="py-3 px-4 text-right whitespace-nowrap">
+                    <button type="button"
+                            (click)="asignarExamenADocente(ex)"
+                            [disabled]="asignandoExamenId() === ex.id"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer">
+                      @if (asignandoExamenId() === ex.id) {
+                        <span class="material-symbols-outlined text-[15px] animate-spin">progress_activity</span>
+                        <span>Asignando...</span>
+                      } @else {
+                        <span class="material-symbols-outlined text-[15px]">add</span>
+                        <span>Asignar</span>
+                      }
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer con total disponible -->
+        <div class="px-4 py-2.5 bg-slate-50/80 border-t border-slate-200 text-xs text-slate-500 flex items-center justify-between">
+          <span>Disponibles para asignar: <strong class="text-slate-800">{{ examenesDisponiblesFiltrados().length }}</strong></span>
+          <span class="text-[11px] text-slate-400">Solo exámenes en estado Publicado</span>
+        </div>
+      }
+    </div>
+
+    <!-- Botón Cerrar -->
+    <div class="flex justify-end pt-1">
+      <button type="button"
+              (click)="cerrarModalAgregarExamen()"
+              class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</app-modal>

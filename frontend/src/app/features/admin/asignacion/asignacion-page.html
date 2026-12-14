@@ -1,0 +1,282 @@
+<div class="space-y-6 animate-fade-up flex flex-col">
+  <!-- Header Compacto -->
+  <div class="flex items-center justify-between gap-3 bg-white rounded-xl px-5 py-3.5 shadow-xs border border-slate-200/60">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-blue-50 text-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-[20px]">assignment</span>
+      </div>
+      <div>
+        <h1 class="text-base font-bold text-slate-900 leading-tight">Asignación de Exámenes</h1>
+        <p class="text-xs text-slate-400">Selecciona la modalidad de asignación para continuar</p>
+      </div>
+    </div>
+    <span class="inline-flex px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-blue-50 text-blue-700 border border-blue-200/60">
+      MODALIDAD
+    </span>
+  </div>
+
+  <!-- 2 Cuadros con Opciones de Selección -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+    <!-- Opción 1: Asignación Masiva -->
+    <div (click)="irAAsignacionMasiva()"
+         class="group relative bg-white rounded-2xl p-6 sm:p-8 border-2 border-slate-200/80 hover:border-indigo-500 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between cursor-pointer">
+      <div class="space-y-4">
+        <!-- Ícono y Tag -->
+        <div class="flex items-center justify-between">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-xs">
+            <span class="material-symbols-outlined text-[30px]">groups</span>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+            Por Lotes
+          </span>
+        </div>
+
+        <!-- Título y Descripción -->
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
+            Asignación Masiva
+          </h2>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Distribuye simultáneamente múltiples exámenes o simulacros a grupos completos de docentes seleccionados.
+          </p>
+        </div>
+
+        <!-- Etiquetas de características -->
+        <div class="pt-2 flex flex-wrap gap-2 text-[11px] font-medium text-slate-600">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100">
+            <span class="material-symbols-outlined text-[14px] text-indigo-500">checklist</span>
+            Selección múltiple
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100">
+            <span class="material-symbols-outlined text-[14px] text-indigo-500">bolt</span>
+            Procesamiento en bloque
+          </span>
+        </div>
+      </div>
+
+      <!-- Pie de opción -->
+      <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 group-hover:text-indigo-600 transition-colors">
+        <span>Seleccionar Asignación Masiva</span>
+        <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+      </div>
+    </div>
+
+    <!-- Opción 2: Asignación Individual -->
+    <div (click)="abrirModalDocentes()"
+         class="group relative bg-white rounded-2xl p-6 sm:p-8 border-2 border-slate-200/80 hover:border-emerald-500 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between cursor-pointer">
+      <div class="space-y-4">
+        <!-- Ícono y Tag -->
+        <div class="flex items-center justify-between">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-xs">
+            <span class="material-symbols-outlined text-[30px]">person_check</span>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
+            Individual
+          </span>
+        </div>
+
+        <!-- Título y Descripción -->
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">
+            Asignación Individual
+          </h2>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Gestiona la carga de evaluaciones para un docente en particular, permitiendo asignar, retirar o rehabilitar exámenes con tiempo personalizado.
+          </p>
+        </div>
+
+        <!-- Etiquetas de características -->
+        <div class="pt-2 flex flex-wrap gap-2 text-[11px] font-medium text-slate-600">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100">
+            <span class="material-symbols-outlined text-[14px] text-emerald-500">person</span>
+            Docente específico
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-100">
+            <span class="material-symbols-outlined text-[14px] text-emerald-500">more_time</span>
+            Control y extensión de tiempo
+          </span>
+        </div>
+      </div>
+
+      <!-- Pie de opción -->
+      <div class="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-700 group-hover:text-emerald-600 transition-colors">
+        <span>Seleccionar Asignación Individual</span>
+        <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Selección de Docente para Asignación Individual -->
+<app-modal [abierto]="modalDocentesAbierto()"
+           titulo="Asignación Individual"
+           tamano="4xl"
+           (cerrar)="cerrarModalDocentes()">
+  <div class="space-y-4">
+    <!-- Barra de Búsqueda -->
+    <div class="flex items-center gap-2">
+      <div class="relative flex-1">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+        <input type="text"
+               class="w-full bg-slate-50 border border-slate-200 pl-9 pr-8 py-2 text-sm text-slate-800 rounded-lg focus:outline-none focus:bg-white focus:border-primary transition-all placeholder:text-slate-400"
+               placeholder="Buscar docente por nombre, apellidos, DNI o celular..."
+               [value]="busquedaDocente()"
+               (input)="busquedaDocente.set($any($event.target).value)"
+               (keydown.enter)="buscarDocentes()" />
+        @if (busquedaDocente()) {
+          <button type="button"
+                  (click)="limpiarBusquedaDocentes()"
+                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                  title="Limpiar búsqueda">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        }
+      </div>
+
+      <button type="button"
+              (click)="buscarDocentes()"
+              class="flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors cursor-pointer shrink-0">
+        <span class="material-symbols-outlined text-[16px]">search</span>
+        Buscar
+      </button>
+    </div>
+
+    <!-- Contenedor de la Tabla -->
+    <div class="border border-slate-200/80 rounded-xl overflow-hidden bg-white shadow-xs">
+      @if (cargandoDocentes()) {
+        <div class="py-12 flex flex-col items-center justify-center text-slate-400 gap-2">
+          <span class="material-symbols-outlined animate-spin text-2xl text-primary">progress_activity</span>
+          <span class="text-xs font-medium text-slate-600">Cargando docentes activos...</span>
+        </div>
+      } @else if (errorDocentes()) {
+        <div class="p-6 text-center text-red-600 text-xs font-medium space-y-2">
+          <p>{{ errorDocentes() }}</p>
+          <button type="button"
+                  (click)="cargarDocentes()"
+                  class="px-3 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-700 font-semibold shadow-xs transition-colors cursor-pointer">
+            Reintentar
+          </button>
+        </div>
+      } @else if (docentesList().length === 0) {
+        <div class="py-10 text-center text-slate-400 text-xs">
+          <span class="material-symbols-outlined text-3xl block mb-1.5 text-slate-300">person_off</span>
+          No se encontraron docentes activos que coincidan con la búsqueda.
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[760px]">
+            <thead>
+              <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
+                <th class="py-2.5 px-3 text-center w-10">#</th>
+                <th class="py-2.5 px-4">Docente</th>
+                <th class="py-2.5 px-4">DNI</th>
+                <th class="py-2.5 px-4">Celular</th>
+                <th class="py-2.5 px-4">Usuario</th>
+                <th class="py-2.5 px-4">Nivel</th>
+                <th class="py-2.5 px-4 text-center">Estado</th>
+                <th class="py-2.5 px-4 text-center w-14">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+              @for (d of docentesList(); track d.id; let idx = $index) {
+                <tr class="hover:bg-slate-50/70 transition-colors">
+                  <!-- # -->
+                  <td class="py-2.5 px-3 text-center text-slate-400 font-mono text-[11px] whitespace-nowrap">
+                    {{ (pageDocentes() - 1) * pageSizeDocentes() + idx + 1 }}
+                  </td>
+
+                  <!-- Docente -->
+                  <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                    {{ (d.nombres + ' ' + (d.apellidos ?? '')).trim() }}
+                  </td>
+
+                  <!-- DNI -->
+                  <td class="py-2.5 px-4 text-slate-600 font-mono text-xs whitespace-nowrap">
+                    {{ d.dni || '—' }}
+                  </td>
+
+                  <!-- Celular -->
+                  <td class="py-2.5 px-4 text-slate-700 font-mono text-xs whitespace-nowrap">
+                    {{ d.celular }}
+                  </td>
+
+                  <!-- Usuario -->
+                  <td class="py-2.5 px-4 text-slate-500 font-mono text-xs whitespace-nowrap">
+                    {{ d.usuario }}
+                  </td>
+
+                  <!-- Nivel -->
+                  <td class="py-2.5 px-4 whitespace-nowrap">
+                    <span class="capitalize text-slate-700 font-medium">
+                      {{ d.nivel || 'General' }}
+                    </span>
+                  </td>
+
+                  <!-- Estado -->
+                  <td class="py-2.5 px-4 text-center whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      Activo
+                    </span>
+                  </td>
+
+                  <!-- Redirección / Acción -->
+                  <td class="py-2.5 px-4 text-center whitespace-nowrap">
+                    <button type="button"
+                            (click)="irADetalleDocente(d.id)"
+                            class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 inline-flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                            title="Ir a exámenes de este docente">
+                      <span class="material-symbols-outlined text-[17px]">open_in_new</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación Footer -->
+        <div class="px-4 py-3 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+          <div>
+            Mostrando <span class="font-bold text-slate-900">{{ inicioRegistroDocente() }}</span> a <span class="font-bold text-slate-900">{{ finRegistroDocente() }}</span> de <span class="font-bold text-slate-900">{{ totalDocentesFiltrados() }}</span> docentes
+          </div>
+
+          @if (totalPagesDocentes() > 1) {
+            <div class="flex items-center gap-1.5">
+              <button type="button"
+                      (click)="cambiarPaginaDocentes(pageDocentes() - 1)"
+                      [disabled]="pageDocentes() <= 1"
+                      class="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs cursor-pointer"
+                      title="Página anterior">
+                <span class="material-symbols-outlined text-[15px]">chevron_left</span>
+                <span>Anterior</span>
+              </button>
+
+              <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 font-semibold text-slate-800 shadow-xs">
+                {{ pageDocentes() }} / {{ totalPagesDocentes() }}
+              </span>
+
+              <button type="button"
+                      (click)="cambiarPaginaDocentes(pageDocentes() + 1)"
+                      [disabled]="pageDocentes() >= totalPagesDocentes()"
+                      class="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs cursor-pointer"
+                      title="Página siguiente">
+                <span>Siguiente</span>
+                <span class="material-symbols-outlined text-[15px]">chevron_right</span>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Botón Cerrar Footer -->
+    <div class="flex justify-end pt-1">
+      <button type="button"
+              (click)="cerrarModalDocentes()"
+              class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</app-modal>

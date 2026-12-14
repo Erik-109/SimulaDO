@@ -1,0 +1,221 @@
+<div class="space-y-6 animate-fade-up flex flex-col">
+  <!-- 2. Main Page Header Section -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-xl p-6 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-slate-200/60">
+    <div class="space-y-1.5">
+      <div class="flex items-center gap-3 flex-wrap">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Gestión de Exámenes</h1>
+        <span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase">
+          Ciclo 2026-I
+        </span>
+        <span class="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full text-xs font-medium flex items-center gap-1.5 border border-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          {{ total }} en Catálogo
+        </span>
+      </div>
+      <p class="text-sm text-slate-500 max-w-3xl leading-relaxed">
+        Supervisa, filtra y administra todas las evaluaciones académicas, módulos evaluativos y asignaciones docentes en tiempo real.
+      </p>
+    </div>
+    <div class="flex items-center gap-3 shrink-0">
+      <button class="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[18px] text-slate-400">file_download</span>
+        Exportar Reporte
+      </button>
+      <button (click)="nuevo()" class="flex items-center gap-2 bg-primary hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[20px]">add_circle</span>
+        Crear Nuevo Examen
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Metrics Quick Chips & Advanced Filter Controls -->
+  <div class="space-y-4">
+    <!-- Stat Chips -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <button class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60 hover:border-blue-300 hover:shadow-md transition-all text-left group">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-[20px]">quiz</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Todos</div>
+            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">{{ total }}</div>
+          </div>
+        </div>
+      </button>
+      
+      <button class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60 hover:border-amber-300 hover:shadow-md transition-all text-left group">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-[20px]">edit_document</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Borradores</div>
+            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">{{ borradores }}</div>
+          </div>
+        </div>
+      </button>
+      
+      <button class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60 hover:border-indigo-300 hover:shadow-md transition-all text-left group">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-[20px]">event_upcoming</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Publicados</div>
+            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">{{ publicados }}</div>
+          </div>
+        </div>
+      </button>
+      
+      <button class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60 hover:border-emerald-300 hover:shadow-md transition-all text-left group">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-[20px]">task_alt</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Terminados</div>
+            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">{{ terminados }}</div>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Filter Control Bar -->
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/60 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+      <div class="flex-1 flex flex-wrap items-center gap-3">
+        <!-- Live Filter Input -->
+        <div class="relative flex-1 min-w-[220px]">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+          <input class="w-full bg-slate-50 border border-slate-200 pl-9 pr-3 py-2 text-sm text-slate-800 rounded-lg focus:outline-none focus:bg-white focus:border-primary transition-all placeholder:text-slate-400"
+                 placeholder="Buscar por código o nombre..." type="text" />
+        </div>
+        
+        <!-- Status Select -->
+        <div class="relative min-w-[160px]">
+          <select class="w-full bg-slate-50 border border-slate-200 py-2 pl-3 pr-8 rounded-lg text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:bg-white focus:border-primary cursor-pointer transition-colors">
+            <option>Estado (Todos)</option>
+            <option>Borrador</option>
+            <option>Publicado</option>
+            <option>Terminado</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px] pointer-events-none">expand_more</span>
+        </div>
+        
+        <button class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100 text-sm font-medium transition-colors">
+          <span class="material-symbols-outlined text-[18px]">tune</span>
+          Filtros
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="text-sm text-red-600">{{ error() }}</p>
+  }
+
+  <!-- 4. Main Examination Table / List Card -->
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200/60 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[800px]">
+        <thead>
+          <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+            <th class="py-4 px-5">Detalle del Examen</th>
+            <th class="py-4 px-4">Duración</th>
+            <th class="py-4 px-4">Fecha Apertura</th>
+            <th class="py-4 px-4">Estado</th>
+            <th class="py-4 px-5 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+          @if (cargando()) {
+            <tr>
+              <td colspan="5" class="py-10 text-center text-slate-400">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined animate-spin text-[20px]">refresh</span>
+                  Cargando exámenes...
+                </div>
+              </td>
+            </tr>
+          } @else if (items().length === 0) {
+            <tr>
+              <td colspan="5" class="py-10 text-center text-slate-400">Sin exámenes registrados.</td>
+            </tr>
+          }
+          
+          @for (e of items(); track e.id) {
+            <tr class="hover:bg-slate-50/60 transition-colors group">
+              <td class="py-4 px-5">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-primary shrink-0 shadow-sm border border-slate-200/50">
+                    <span class="material-symbols-outlined text-[20px]">description</span>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-[10px] font-bold text-primary bg-blue-50 px-2 py-0.5 rounded tracking-wide">{{ e.id }}</span>
+                    </div>
+                    <div class="font-bold text-slate-900 mt-1 truncate max-w-xs">{{ e.nombre }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-4 px-4 whitespace-nowrap">
+                <div class="font-medium text-slate-900">{{ e.duracionMinutos }} min</div>
+                <div class="text-xs text-slate-500">Estimada</div>
+              </td>
+              <td class="py-4 px-4 whitespace-nowrap">
+                <div class="font-medium text-slate-900">{{ formatFecha(e.fechaApertura) }}</div>
+                <div class="text-xs text-slate-500">Inicio programado</div>
+              </td>
+              <td class="py-4 px-4 whitespace-nowrap">
+                @if (e.estado === 'publicado') {
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
+                    Publicado
+                  </span>
+                } @else if (e.estado === 'borrador') {
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                    Borrador
+                  </span>
+                } @else if (e.estado === 'terminado') {
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Terminado
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                    {{ e.estado }}
+                  </span>
+                }
+              </td>
+              <td class="py-4 px-5 text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button (click)="editar(e.id)" class="px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-primary text-xs font-semibold transition-colors" title="Editar Examen">
+                    Editar
+                  </button>
+                  
+                  @if (e.estado !== 'publicado') {
+                    <button (click)="cambiarEstado(e.id, 'publicado')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition-colors">
+                      Publicar
+                    </button>
+                  } @else {
+                    <button (click)="cambiarEstado(e.id, 'terminado')" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition-colors">
+                      Terminar
+                    </button>
+                  }
+                  
+                  <button (click)="duplicar(e.id)" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-700 flex items-center justify-center transition-colors" title="Duplicar">
+                    <span class="material-symbols-outlined text-[18px]">content_copy</span>
+                  </button>
+                  <button (click)="eliminar(e.id)" class="w-8 h-8 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 flex items-center justify-center transition-colors" title="Eliminar">
+                    <span class="material-symbols-outlined text-[18px]">delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

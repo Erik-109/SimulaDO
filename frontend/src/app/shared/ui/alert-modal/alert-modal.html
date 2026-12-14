@@ -1,0 +1,54 @@
+@if (abierto()) {
+  <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md" (click)="onCerrar()">
+    <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 flex flex-col gap-4 border border-slate-200 animate-fade-up"
+         (click)="$event.stopPropagation()">
+         
+      <button aria-label="Cerrar"
+              class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
+              (click)="onCerrar()" type="button">
+        <span class="material-symbols-outlined text-[18px]">close</span>
+      </button>
+      
+      <div class="flex items-center justify-between pb-1 pr-8">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-bold"
+                [ngClass]="tagClasses()">
+            {{ etiqueta() }}
+          </span>
+          <span class="text-slate-300 text-[10px] font-bold">•</span>
+          <span class="text-slate-500 text-[10px] uppercase font-bold tracking-wider">{{ subEtiqueta() }}</span>
+        </div>
+      </div>
+      
+      <div class="flex items-start gap-4 pt-1">
+        <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 border"
+             [ngClass]="iconContainerClasses()">
+          <span class="material-symbols-outlined text-[28px]">{{ iconName() }}</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 class="text-xl text-slate-900 font-bold tracking-tight">{{ titulo() }}</h2>
+          <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">{{ mensaje() }}</p>
+        </div>
+      </div>
+      
+      <!-- Custom extra content (like warning metrics, error codes, etc.) -->
+      <ng-content></ng-content>
+      
+      <div class="flex items-center justify-end gap-3 pt-3 mt-1 border-t border-slate-50">
+        @if (tipo() !== 'info' && tipo() !== 'loading') {
+          <button class="px-5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-bold transition-colors cursor-pointer border border-slate-200/60"
+                  (click)="onCancelar()" type="button">
+            {{ textoCancelar() }}
+          </button>
+        }
+        
+        <button class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-white text-sm shadow-sm transition-all active:scale-[0.98] cursor-pointer border border-transparent disabled:opacity-50"
+                [ngClass]="confirmBtnClasses()"
+                (click)="onConfirmar()" type="button" [disabled]="tipo() === 'loading'">
+          <span class="material-symbols-outlined text-[18px]" [class.animate-spin]="tipo() === 'loading'">{{ confirmIconName() }}</span>
+          <span class="font-bold">{{ textoConfirmar() }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,105 @@
+<div class="h-screen w-screen flex bg-slate-50 font-display text-slate-800 overflow-hidden">
+  <!-- Mobile Backdrop Overlay -->
+  @if (sidebarAbierto()) {
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 lg:hidden transition-opacity animate-fade-in"
+         (click)="cerrarSidebar()"
+         aria-hidden="true">
+    </div>
+  }
+
+  <!-- Sidebar Navigation (Drawer in mobile, Static Column in desktop) -->
+  <aside class="fixed inset-y-0 left-0 z-40 w-72 lg:w-64 bg-white border-r border-slate-200 flex flex-col shrink-0 h-full lg:static transition-transform duration-300 ease-in-out shadow-2xl lg:shadow-none"
+         [class.-translate-x-full]="!sidebarAbierto()"
+         [class.translate-x-0]="sidebarAbierto()"
+         [class.lg:translate-x-0]="true">
+    <!-- Logo & Brand Header -->
+    <div class="h-16 px-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+      <a class="flex items-center gap-2 decoration-transparent hover:opacity-90 transition-opacity" routerLink="/" (click)="cerrarSidebar()" title="Inicio">
+        <img src="assets/logo.png" alt="Logo" class="h-9 w-auto max-w-[140px] object-contain" />
+      </a>
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-bold uppercase tracking-wider">ADMIN</span>
+        <button type="button"
+                (click)="cerrarSidebar()"
+                class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                title="Cerrar menú">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+    </div>
+    
+    <!-- Navigation Links (Scrolls internally if height is limited) -->
+    <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      @for (item of nav; track item.href) {
+        <a [routerLink]="item.href"
+           (click)="cerrarSidebar()"
+           routerLinkActive="bg-blue-50 text-blue-700 font-semibold"
+           #rla="routerLinkActive"
+           [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all"
+           [class]="rla.isActive ? 'bg-blue-50 text-blue-700 font-semibold' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'">
+          <span class="material-symbols-outlined text-[20px]">
+            {{ item.label === 'Dashboard' ? 'dashboard' : item.label === 'Exámenes' ? 'description' : item.label === 'Extractor PDF' ? 'document_scanner' : item.label === 'Usuarios' ? 'group' : item.label === 'Asignación' ? 'assignment' : item.label === 'Reportes' ? 'bar_chart' : item.label === 'Reseteo' ? 'restart_alt' : 'settings' }}
+          </span>
+          <span class="text-sm">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+    
+    <!-- Sidebar Footer Info & Profile (Fixed at bottom of aside) -->
+    <div class="p-4 border-t border-slate-100 bg-white shrink-0">
+      <!-- System Status Pill -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 mb-3 flex items-center justify-between text-xs">
+        <div class="flex items-center gap-2">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span class="text-slate-600 font-medium">Servidor en línea</span>
+        </div>
+        <span class="text-[11px] text-slate-400 font-medium">32ms</span>
+      </div>
+      
+      <!-- Admin Profile -->
+      <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors relative group" (click)="logout()">
+        <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white shrink-0 font-semibold text-xs shadow-sm">
+          {{ (nombreUsuario() || '?').charAt(0).toUpperCase() }}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="font-semibold text-xs text-slate-900 truncate">{{ nombreUsuario() || 'Administrador' }}</div>
+          <div class="text-[11px] text-slate-400 truncate">Administrador</div>
+        </div>
+        <span class="material-symbols-outlined text-slate-400 text-[18px]">logout</span>
+      </div>
+    </div>
+  </aside>
+  
+  <!-- Right Column: Fixed Header + Scrollable Main Content -->
+  <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-slate-50">
+    <!-- Top Header Bar (Fixed at top, never moves) -->
+    <header class="h-16 shrink-0 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between z-20 gap-3">
+      <!-- Left: Mobile Menu Toggle & Breadcrumb -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button"
+                (click)="toggleSidebar()"
+                class="lg:hidden p-2 -ml-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center justify-center shrink-0"
+                aria-label="Abrir menú de navegación">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+
+        <div class="flex items-center gap-2 text-sm text-slate-500 truncate">
+          <a routerLink="/" class="hover:text-primary cursor-pointer transition-colors shrink-0" title="Inicio">Simulacro</a>
+          <span class="material-symbols-outlined text-[14px] text-slate-300 shrink-0">chevron_right</span>
+          <span class="font-semibold text-slate-900 truncate">{{ titulo() }}</span>
+        </div>
+      </div>
+    </header>
+    
+    <!-- Content Body (Scrollable container ONLY) -->
+    <main class="flex-1 overflow-y-auto min-w-0 p-4 sm:p-6 lg:p-8">
+      <div class="max-w-7xl w-full mx-auto">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

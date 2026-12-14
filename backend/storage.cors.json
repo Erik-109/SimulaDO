@@ -1,0 +1,20 @@
+[
+  {
+    "origin": [
+      "https://simulacro-docente.web.app",
+      "https://simulacro-docente.firebaseapp.com",
+      "https://simulacro-docente-qa.web.app",
+      "https://simulacro-docente-qa.firebaseapp.com",
+      "http://localhost:4200"
+    ],
+    "method": ["GET", "POST", "PUT", "OPTIONS"],
+    "responseHeader": [
+      "Content-Type",
+      "Authorization",
+      "x-goog-resumable",
+      "x-goog-content-length-range",
+      "x-firebase-storage-version"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

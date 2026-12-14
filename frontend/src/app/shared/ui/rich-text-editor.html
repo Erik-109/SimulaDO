@@ -1,0 +1,40 @@
+<div class="relative rich-text-editor-wrapper" #editorContainer>
+  <quill-editor
+    [modules]="modules"
+    [(ngModel)]="contenido"
+    (onContentChanged)="onChange($event)"
+    (onEditorCreated)="onEditorCreated($event)"
+    placeholder="Escribe el enunciado…"
+    [styles]="{ minHeight: '140px' }"
+  />
+
+  @if (selectedImage()) {
+    <div
+      class="image-resizer-overlay"
+      [style.top.px]="overlayTop()"
+      [style.left.px]="overlayLeft()"
+      [style.width.px]="overlayWidth()"
+      [style.height.px]="overlayHeight()"
+    >
+      <!-- Handles de arrastre en las 4 esquinas (Drag-to-resize) -->
+      <div class="resize-handle handle-nw" (mousedown)="startResize($event, 'nw')"></div>
+      <div class="resize-handle handle-ne" (mousedown)="startResize($event, 'ne')"></div>
+      <div class="resize-handle handle-sw" (mousedown)="startResize($event, 'sw')"></div>
+      <div class="resize-handle handle-se" (mousedown)="startResize($event, 'se')"></div>
+
+      <!-- Barra de herramientas flotante con presets de tamaño y alineación -->
+      <div class="image-resizer-toolbar">
+        <button type="button" (click)="setSizePercent(25)" title="Reducir a 25%">25%</button>
+        <button type="button" (click)="setSizePercent(50)" title="Reducir a 50%">50%</button>
+        <button type="button" (click)="setSizePercent(75)" title="Reducir a 75%">75%</button>
+        <button type="button" (click)="setSizePercent(100)" title="Tamaño 100%">100%</button>
+        <div class="separator"></div>
+        <button type="button" (click)="setAlignment('left')" title="Alinear a la izquierda">Izq</button>
+        <button type="button" (click)="setAlignment('center')" title="Centrar">Centro</button>
+        <button type="button" (click)="setAlignment('right')" title="Alinear a la derecha">Der</button>
+        <div class="separator"></div>
+        <button type="button" (click)="removeSelectedImage()" class="text-red-400 hover:!bg-red-900/50" title="Eliminar imagen">✕</button>
+      </div>
+    </div>
+  }
+</div>

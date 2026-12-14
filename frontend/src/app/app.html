@@ -1,0 +1,14 @@
+<router-outlet />
+
+<app-alert-modal
+  [abierto]="alertService.state().abierto"
+  [tipo]="alertService.state().tipo"
+  [titulo]="alertService.state().titulo"
+  [mensaje]="alertService.state().mensaje"
+  [etiqueta]="alertService.state().etiqueta || 'Alerta'"
+  [subEtiqueta]="alertService.state().subEtiqueta || 'Sistema'"
+  [textoConfirmar]="alertService.state().textoConfirmar || 'Confirmar'"
+  [textoCancelar]="alertService.state().textoCancelar || 'Cancelar'"
+  (confirmar)="onConfirm()"
+  (cancelar)="onCancel()">
+</app-alert-modal>

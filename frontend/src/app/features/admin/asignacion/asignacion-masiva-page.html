@@ -1,0 +1,338 @@
+<div class="space-y-6 animate-fade-up flex flex-col">
+  <!-- Header con Navegación de Regreso -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-xl px-5 py-4 shadow-xs border border-slate-200/60">
+    <div class="flex items-center gap-3">
+      <button type="button"
+              (click)="volver()"
+              class="w-9 h-9 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              title="Volver a opciones de asignación">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+      </button>
+      <div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">Asignación Masiva</h1>
+          <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/60">
+            POR LOTES
+          </span>
+        </div>
+        <p class="text-xs text-slate-500">Asigna simultáneamente varios exámenes a varios docentes a la vez.</p>
+      </div>
+    </div>
+
+    <!-- Acciones Rápidas del Header -->
+    <div class="flex items-center gap-3">
+      @if (totalSeleccionadosDocentes() > 0 || totalSeleccionadosExamenes() > 0) {
+        <button type="button"
+                (click)="limpiarTodo()"
+                class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+          Limpiar selección
+        </button>
+      }
+
+      <button type="button"
+              (click)="procesarAsignacionMasiva()"
+              [disabled]="totalPosiblesAsignaciones() === 0 || procesando()"
+              class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+        <span class="material-symbols-outlined text-[17px]">
+          {{ procesando() ? 'progress_activity' : 'assignment_add' }}
+        </span>
+        <span>Procesar Asignación ({{ totalPosiblesAsignaciones() }})</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Resumen de Métricas de Selección -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <!-- Docentes seleccionados -->
+    <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200/60 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">groups</span>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Docentes Seleccionados</span>
+          <span class="text-base font-bold text-slate-900">
+            {{ totalSeleccionadosDocentes() }}
+            <span class="text-xs font-normal text-slate-400">/ {{ docentes().length }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exámenes seleccionados -->
+    <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200/60 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">description</span>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Exámenes Seleccionados</span>
+          <span class="text-base font-bold text-slate-900">
+            {{ totalSeleccionadosExamenes() }}
+            <span class="text-xs font-normal text-slate-400">/ {{ examenes().length }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total de Asignaciones a procesar -->
+    <div class="bg-white rounded-xl p-4 shadow-xs border border-slate-200/60 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[20px]">task_alt</span>
+        </div>
+        <div>
+          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">Total Asignaciones</span>
+          <span class="text-base font-bold text-emerald-700">
+            {{ totalPosiblesAsignaciones() }}
+            <span class="text-xs font-normal text-slate-400">en lote</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (cargando()) {
+    <div class="py-16 bg-white rounded-2xl border border-slate-200/60 shadow-xs flex flex-col items-center justify-center text-slate-400 gap-3">
+      <span class="material-symbols-outlined animate-spin text-3xl text-indigo-600">progress_activity</span>
+      <span class="text-sm font-medium text-slate-600">Cargando docentes activos y exámenes publicados...</span>
+    </div>
+  } @else {
+    <!-- Contenedor Principal: 2 Columnas (Docentes y Exámenes) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <!-- 1. Columna Seleccionar Docentes -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/60 overflow-hidden flex flex-col">
+        <!-- Cabecera de la sección -->
+        <div class="p-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs">
+              1
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 leading-tight">Seleccionar Docentes</h2>
+              <p class="text-[11px] text-slate-400">Elige los docentes que recibirán las evaluaciones</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+            {{ totalSeleccionadosDocentes() }} seleccionados
+          </span>
+        </div>
+
+        <!-- Filtros y Búsqueda de Docentes -->
+        <div class="p-4 border-b border-slate-100 bg-white space-y-3">
+          <div class="flex items-center gap-2">
+            <!-- Input Búsqueda -->
+            <div class="relative flex-1">
+              <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+              <input type="text"
+                     class="w-full bg-slate-50 border border-slate-200 pl-9 pr-8 py-2 text-xs text-slate-800 rounded-lg focus:outline-none focus:bg-white focus:border-indigo-500 transition-all placeholder:text-slate-400"
+                     placeholder="Buscar por nombre, DNI o celular..."
+                     [value]="busquedaDocente()"
+                     (input)="busquedaDocente.set($any($event.target).value)" />
+              @if (busquedaDocente()) {
+                <button type="button"
+                        (click)="busquedaDocente.set('')"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                  <span class="material-symbols-outlined text-[15px]">close</span>
+                </button>
+              }
+            </div>
+
+            <!-- Filtro Nivel -->
+            <select class="bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700 rounded-lg focus:outline-none focus:border-indigo-500 cursor-pointer shrink-0"
+                    [value]="filtroNivel()"
+                    (change)="filtroNivel.set($any($event.target).value)">
+              <option value="todos">Todos los niveles</option>
+              <option value="inicial">Inicial</option>
+              <option value="primaria">Primaria</option>
+              <option value="secundaria">Secundaria</option>
+            </select>
+          </div>
+
+          <!-- Acciones de selección masiva rápida de docentes -->
+          <div class="flex items-center justify-between pt-1 text-xs">
+            <button type="button"
+                    (click)="toggleTodosDocentesVisibles()"
+                    class="inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 font-semibold cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">
+                {{ todosDocentesVisiblesSeleccionados() ? 'check_box' : 'check_box_outline_blank' }}
+              </span>
+              <span>{{ todosDocentesVisiblesSeleccionados() ? 'Deseleccionar visibles' : 'Seleccionar visibles' }}</span>
+            </button>
+
+            @if (totalSeleccionadosDocentes() > 0) {
+              <button type="button"
+                      (click)="deseleccionarTodosDocentes()"
+                      class="text-slate-400 hover:text-red-600 font-medium cursor-pointer transition-colors">
+                Limpiar lista
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Lista scrollable de Docentes -->
+        <div class="divide-y divide-slate-100 max-h-[440px] overflow-y-auto">
+          @for (d of docentesFiltrados(); track d.id) {
+            <label class="flex items-center justify-between p-3.5 hover:bg-slate-50/80 cursor-pointer transition-colors"
+                   [class.bg-indigo-50/40]="selDocentes().has(d.id)">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox"
+                       class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0"
+                       [checked]="selDocentes().has(d.id)"
+                       (change)="toggleDocente(d.id)" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 truncate">
+                    {{ (d.nombres + ' ' + (d.apellidos ?? '')).trim() }}
+                  </div>
+                  <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                    <span>DNI: {{ d.dni || '—' }}</span>
+                    <span>•</span>
+                    <span>Cel: {{ d.celular || '—' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="shrink-0 pl-2">
+                <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider"
+                      [ngClass]="d.nivel === 'secundaria' ? 'bg-purple-50 text-purple-700 border border-purple-200' : d.nivel === 'primaria' ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-amber-50 text-amber-700 border border-amber-200'">
+                  {{ d.nivel || 'General' }}
+                </span>
+              </div>
+            </label>
+          } @empty {
+            <div class="py-12 px-4 text-center text-slate-400 space-y-1">
+              <span class="material-symbols-outlined text-3xl opacity-40">person_off</span>
+              <p class="text-xs font-medium">No se encontraron docentes con ese filtro.</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- 2. Columna Seleccionar Exámenes -->
+      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/60 overflow-hidden flex flex-col">
+        <!-- Cabecera de la sección -->
+        <div class="p-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xs">
+              2
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 leading-tight">Seleccionar Exámenes</h2>
+              <p class="text-[11px] text-slate-400">Solo se listan exámenes con estado publicado</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-100">
+            {{ totalSeleccionadosExamenes() }} seleccionados
+          </span>
+        </div>
+
+        <!-- Filtros y Búsqueda de Exámenes -->
+        <div class="p-4 border-b border-slate-100 bg-white space-y-3">
+          <!-- Input Búsqueda Examen -->
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+            <input type="text"
+                   class="w-full bg-slate-50 border border-slate-200 pl-9 pr-8 py-2 text-xs text-slate-800 rounded-lg focus:outline-none focus:bg-white focus:border-purple-500 transition-all placeholder:text-slate-400"
+                   placeholder="Buscar examen por título o descripción..."
+                   [value]="busquedaExamen()"
+                   (input)="busquedaExamen.set($any($event.target).value)" />
+            @if (busquedaExamen()) {
+              <button type="button"
+                      (click)="busquedaExamen.set('')"
+                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer">
+                <span class="material-symbols-outlined text-[15px]">close</span>
+              </button>
+            }
+          </div>
+
+          <!-- Acciones de selección masiva rápida de exámenes -->
+          <div class="flex items-center justify-between pt-1 text-xs">
+            <button type="button"
+                    (click)="toggleTodosExamenesVisibles()"
+                    class="inline-flex items-center gap-1.5 text-purple-600 hover:text-purple-800 font-semibold cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]">
+                {{ todosExamenesVisiblesSeleccionados() ? 'check_box' : 'check_box_outline_blank' }}
+              </span>
+              <span>{{ todosExamenesVisiblesSeleccionados() ? 'Deseleccionar visibles' : 'Seleccionar visibles' }}</span>
+            </button>
+
+            @if (totalSeleccionadosExamenes() > 0) {
+              <button type="button"
+                      (click)="deseleccionarTodosExamenes()"
+                      class="text-slate-400 hover:text-red-600 font-medium cursor-pointer transition-colors">
+                Limpiar lista
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Lista scrollable de Exámenes -->
+        <div class="divide-y divide-slate-100 max-h-[440px] overflow-y-auto">
+          @for (e of examenesFiltrados(); track e.id) {
+            <label class="flex items-center justify-between p-3.5 hover:bg-slate-50/80 cursor-pointer transition-colors"
+                   [class.bg-purple-50/40]="selExamenes().has(e.id)">
+              <div class="flex items-center gap-3 min-w-0">
+                <input type="checkbox"
+                       class="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0"
+                       [checked]="selExamenes().has(e.id)"
+                       (change)="toggleExamen(e.id)" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-900 truncate">
+                    {{ e.nombre }}
+                  </div>
+                  <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
+                    <span>ID: {{ e.id }}</span>
+                    <span>•</span>
+                    <span>{{ e.duracionMinutos > 0 ? (e.duracionMinutos + ' min') : 'Sin límite' }}</span>
+                    <span>•</span>
+                    <span>{{ e.numIntentos }} {{ e.numIntentos === 1 ? 'intento' : 'intentos' }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="shrink-0 pl-2">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Publicado
+                </span>
+              </div>
+            </label>
+          } @empty {
+            <div class="py-12 px-4 text-center text-slate-400 space-y-1">
+              <span class="material-symbols-outlined text-3xl opacity-40">assignment_late</span>
+              <p class="text-xs font-medium">No se encontraron exámenes publicados.</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra de Confirmación Inferior -->
+    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-0.5">
+        <h3 class="text-sm font-bold text-slate-900">¿Listo para procesar la asignación?</h3>
+        <p class="text-xs text-slate-500">
+          Se crearán las asignaciones para todos los docentes seleccionados omitiendo duplicados existentes.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button type="button"
+                (click)="volver()"
+                class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer">
+          Volver a Asignación
+        </button>
+
+        <button type="button"
+                (click)="procesarAsignacionMasiva()"
+                [disabled]="totalPosiblesAsignaciones() === 0 || procesando()"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all active:scale-[0.98] disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+          <span class="material-symbols-outlined text-[17px]">
+            {{ procesando() ? 'progress_activity' : 'assignment_add' }}
+          </span>
+          <span>Procesar Asignación ({{ totalPosiblesAsignaciones() }})</span>
+        </button>
+      </div>
+    </div>
+  }
+</div>

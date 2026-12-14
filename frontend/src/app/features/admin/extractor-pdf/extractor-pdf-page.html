@@ -1,0 +1,701 @@
+<div class="space-y-6 animate-fade-up flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- VISTA 1: CATÁLOGO DE EXÁMENES DIGITALIZADOS -->
+  <!-- ========================================== -->
+  @if (vista() === 'catalogo') {
+    <!-- Header de la Página -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-xl p-6 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-slate-200/60">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-3 flex-wrap">
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Extractor de Exámenes PDF</h1>
+          <span class="bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase">
+            IA & PyMuPDF
+          </span>
+          <span class="bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full text-xs font-medium flex items-center gap-1.5 border border-slate-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            {{ examenes().length }} Exámenes Procesados
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <button (click)="abrirModal()" class="flex items-center gap-2 bg-primary hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm shadow-primary/20 transition-all active:scale-[0.98] cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]">upload_file</span>
+          Cargar Nuevo Examen (PDF)
+        </button>
+      </div>
+    </div>
+
+    <!-- Stat Chips -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center text-primary">
+            <span class="material-symbols-outlined text-[20px]">document_scanner</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Digitalizados</div>
+            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">{{ examenes().length }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+            <span class="material-symbols-outlined text-[20px]">quiz</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Preguntas Guardadas</div>
+            <div class="text-2xl font-bold text-slate-900 leading-none mt-1">
+              {{ examenes().reduce((acc, e) => acc + (e.totalPreguntas || 0), 0) }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-200/60">
+        <div class="flex items-center gap-3.5">
+          <div class="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600">
+            <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
+          </div>
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Destino en la Nube</div>
+            <div class="text-xs font-bold text-indigo-700 leading-none mt-1">Firestore: bp_preguntas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de Exámenes Digitalizados -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200/60 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[18px]">folder</span>
+          Historial de Exámenes Procesados
+        </h3>
+        <button (click)="cargarExamenes()" class="text-xs text-slate-500 hover:text-primary flex items-center gap-1 cursor-pointer transition-colors" title="Refrescar lista">
+          <span class="material-symbols-outlined text-[16px]">refresh</span>
+          Actualizar
+        </button>
+      </div>
+
+      @if (cargandoLista()) {
+        <div class="p-12 text-center text-slate-400">
+          <span class="material-symbols-outlined animate-spin text-[32px] text-primary mb-2">progress_activity</span>
+          <p class="text-sm">Cargando registros...</p>
+        </div>
+      } @else if (examenes().length === 0) {
+        <!-- Estado Vacío -->
+        <div class="p-12 text-center flex flex-col items-center justify-center space-y-3">
+          <div class="w-16 h-16 rounded-2xl bg-blue-50 text-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[36px]">picture_as_pdf</span>
+          </div>
+          <div class="space-y-1">
+            <h4 class="text-base font-bold text-slate-800">Aún no hay exámenes digitalizados</h4>
+            <p class="text-xs text-slate-500 max-w-md">
+              Sube tu primer examen en formato PDF para que el motor extraiga las preguntas y puedas agregarlas al Banco de Preguntas.
+            </p>
+          </div>
+          <button (click)="abrirModal()" class="mt-2 flex items-center gap-2 bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">upload_file</span>
+            Cargar Examen en PDF
+          </button>
+        </div>
+      } @else {
+        <!-- Tabla de Registros -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200">
+              <tr>
+                <th class="px-6 py-3.5">Examen / Documento</th>
+                <th class="px-6 py-3.5 text-center">Preguntas</th>
+                <th class="px-6 py-3.5">Fecha de Procesamiento</th>
+                <th class="px-6 py-3.5">Estado</th>
+                <th class="px-6 py-3.5 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (e of examenes(); track e.id) {
+                <tr (click)="cargarExamenDigitalizado(e)"
+                    class="hover:bg-blue-50/40 transition-colors cursor-pointer group">
+                  <td class="px-6 py-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                      </div>
+                      <div>
+                        <div class="font-bold text-slate-900 text-sm group-hover:text-primary transition-colors flex items-center gap-1.5">
+                          {{ e.nombre }}
+                          <span class="material-symbols-outlined text-[15px] opacity-0 group-hover:opacity-100 text-primary transition-opacity">arrow_forward</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400">ID: {{ e.id }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-6 py-4 text-center">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-bold text-xs">
+                      {{ e.totalPreguntas }} preguntas
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-xs text-slate-500">
+                    {{ e.creadoEn ? (e.creadoEn | date:'dd/MM/yyyy HH:mm') : '-' }}
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                      Guardado en Nube
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <button (click)="$event.stopPropagation(); cargarExamenDigitalizado(e)"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-primary hover:text-white text-primary text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer">
+                      <span class="material-symbols-outlined text-[16px]">visibility</span>
+                      Ver Preguntas
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- VISTA 2: REVISIÓN Y EDICIÓN DE PREGUNTAS   -->
+  <!-- ========================================== -->
+  @if (vista() === 'revision') {
+    <!-- Barra Superior de Acciones de Revisión -->
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white rounded-xl p-6 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] border border-slate-200/60">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <button (click)="volverAlCatalogo()" class="hover:text-primary transition-colors flex items-center gap-1 cursor-pointer font-semibold">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Volver al listado
+          </button>
+          <span>•</span>
+          <span>Revisión de Extracción</span>
+        </div>
+        <div class="flex items-center gap-2.5 flex-wrap pt-1">
+          <h2 class="text-xl font-bold text-slate-900">{{ nombreExamen() || 'Examen Digitalizado' }}</h2>
+          <span class="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+            {{ totalPreguntas() }} Preguntas
+          </span>
+          @if (totalConImagenes() > 0) {
+            <span class="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 text-xs font-bold flex items-center gap-1 border border-purple-200/60">
+              <span class="material-symbols-outlined text-[14px]">image</span>
+              {{ totalConImagenes() }} con figuras
+            </span>
+          }
+          <!-- Chips de Progreso de Marcado -->
+          @if (totalSinCorrecta() > 0) {
+            <button (click)="irASiguientePendiente()" type="button" class="px-2.5 py-0.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-sm active:scale-95" title="Clic para saltar a la siguiente pregunta sin marcar">
+              <span class="material-symbols-outlined text-[14px] text-amber-600">error</span>
+              {{ totalSinCorrecta() }} por marcar
+            </button>
+          } @else {
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px] text-emerald-600">check_circle</span>
+              100% Marcadas
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 self-start lg:self-center shrink-0 flex-wrap">
+        <button (click)="abrirModalClaveRapida()"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer"
+                title="Abrir cuadro de asignación de respuestas">
+          <span class="material-symbols-outlined text-[18px]">key</span>
+          Asignar Respuesta
+        </button>
+        <button (click)="nuevaPregunta()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-sm transition-all active:scale-[0.98] cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">add_circle</span>
+          Añadir Pregunta
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros, Búsqueda y Navegación Rápida -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200/60 shadow-sm">
+      <div class="flex items-center gap-2 flex-1 max-w-xl">
+        <div class="relative flex-1">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+          <input [(ngModel)]="busquedaRevision" class="w-full bg-slate-50 pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:border-primary transition-all placeholder:text-slate-400 font-medium" placeholder="Buscar por número o texto de pregunta..." type="text" />
+        </div>
+
+        <!-- Selector de Salto Rápido a Pregunta -->
+        <select (change)="onSelectSaltarPregunta($event)" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 font-medium focus:bg-white focus:outline-none focus:border-primary shadow-sm cursor-pointer shrink-0">
+          <option value="">Saltar a pregunta...</option>
+          @for (pr of preguntas(); track pr.numero) {
+            <option [value]="pr.numero">
+              Pregunta {{ pr.numero }} {{ tieneRespuestaCorrecta(pr) ? '✓ [' + getLetraCorrecta(pr) + ']' : '⚠ (Sin marcar)' }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <!-- Métricas y Acción Rápida -->
+      <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-slate-500">
+        @if (totalSinCorrecta() > 0) {
+          <button (click)="irASiguientePendiente()" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold transition-all cursor-pointer shadow-sm active:scale-95 text-[11px]">
+            <span class="material-symbols-outlined text-[15px] text-amber-600">pending_actions</span>
+            Ir a siguiente sin marcar ({{ totalSinCorrecta() }})
+          </button>
+        }
+        <span class="text-[11px]">
+          Mostrando <strong class="text-slate-800">{{ preguntasFiltradas().length }}</strong> de {{ totalPreguntas() }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Listado de Tarjetas de Preguntas -->
+    <div class="space-y-6">
+      @for (p of preguntasFiltradas(); track p.numero; let pIdx = $index) {
+        <article [id]="'pregunta-card-' + p.numero"
+                 class="bg-white rounded-xl p-6 shadow-sm border transition-all space-y-4 relative scroll-mt-24"
+                 [class]="tieneRespuestaCorrecta(p) ? 'border-slate-200/90 hover:border-emerald-300' : 'border-amber-300 ring-1 ring-amber-200/60 hover:border-amber-400 bg-amber-50/[0.02]'">
+          
+          <!-- Cabecera de la Tarjeta de Pregunta -->
+          <div class="flex items-center justify-between gap-4 pb-3 border-b border-slate-100 flex-wrap">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="w-8 h-8 rounded-lg font-extrabold text-sm flex items-center justify-center transition-colors"
+                    [class]="tieneRespuestaCorrecta(p) ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-100 text-amber-800'">
+                {{ p.numero }}
+              </span>
+              <span class="text-sm font-bold text-slate-800">Pregunta {{ p.numero }}</span>
+              @if (p.pagina) {
+                <span class="text-[11px] text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md font-medium">
+                  Pág. {{ p.pagina }}
+                </span>
+              }
+              @if (p.tieneImagen || (p.imagenes && p.imagenes.length > 0)) {
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-purple-700 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200/60">
+                  <span class="material-symbols-outlined text-[14px]">image</span>
+                  Contiene figura/gráfico
+                </span>
+              }
+
+              <!-- Indicador de Respuesta Correcta -->
+              @if (tieneRespuestaCorrecta(p)) {
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  <span class="material-symbols-outlined text-[14px] text-emerald-600">check_circle</span>
+                  Correcta: Alternativa {{ getLetraCorrecta(p) }}
+                </span>
+              } @else {
+                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300">
+                  <span class="material-symbols-outlined text-[14px] text-amber-600">radio_button_unchecked</span>
+                  Falta marcar respuesta correcta
+                </span>
+              }
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button (click)="abrirModalEdicion(p)" class="px-3.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-primary text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95">
+                <span class="material-symbols-outlined text-[16px]">edit_note</span>
+                Editar Pregunta
+              </button>
+              <button (click)="eliminarPregunta(p)" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer" title="Eliminar Pregunta">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Vista Previa del Enunciado -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+              Enunciado
+            </label>
+            <div class="p-4 rounded-xl bg-slate-50/70 border border-slate-200/60 text-sm text-slate-800 leading-relaxed font-medium whitespace-pre-line break-words prose prose-sm max-w-none" [innerHTML]="p.enunciado"></div>
+            @if (p.imagenes && p.imagenes.length > 0) {
+              <div class="flex flex-wrap gap-3 pt-1">
+                @for (img of p.imagenes; track $index) {
+                  <div class="p-1.5 bg-white rounded-xl border border-slate-200 shadow-xs">
+                    <img [src]="img" class="max-h-48 max-w-full rounded-lg object-contain" alt="Figura de la pregunta" />
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Vista Previa de Alternativas (Clickeables directamente) -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                Alternativas ({{ p.alternativas.length }})
+              </label>
+              <span class="text-[11px] text-slate-400">
+                Haz clic en una alternativa para marcarla como correcta
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              @for (alt of p.alternativas; track alt.id; let aIdx = $index) {
+                <div (click)="setCorrecta(p, aIdx)"
+                     class="flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer select-none group"
+                     [class]="alt.esCorrecta ? 'bg-emerald-50/70 border-emerald-400 ring-2 ring-emerald-400/20 shadow-sm' : 'bg-slate-50/40 border-slate-200/60 hover:bg-slate-50 hover:border-slate-300'">
+                  <!-- Indicador de Correcta -->
+                  <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5 transition-transform group-hover:scale-110"
+                        [class]="alt.esCorrecta ? 'text-emerald-600 font-bold' : 'text-slate-300 group-hover:text-slate-400'">
+                    {{ alt.esCorrecta ? 'check_circle' : 'radio_button_unchecked' }}
+                  </span>
+
+                  <!-- Letra -->
+                  <span class="w-6 h-6 rounded-md flex items-center justify-center font-extrabold text-xs shrink-0 mt-0.5 transition-colors"
+                        [class]="alt.esCorrecta ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-200 text-slate-600 group-hover:bg-slate-300'">
+                    {{ alt.letra }}
+                  </span>
+
+                  <!-- Texto de la alternativa -->
+                  <div class="flex-1 text-sm leading-relaxed"
+                       [class]="alt.esCorrecta ? 'text-emerald-950 font-semibold' : 'text-slate-700'">
+                    {{ alt.texto }}
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BARRA FLOTANTE DE SCROLL RÁPIDO & ACCESO   -->
+    <!-- ========================================== -->
+    <div class="fixed right-6 bottom-24 z-30 flex flex-col items-center gap-2 bg-white/95 backdrop-blur-md p-2 rounded-2xl shadow-2xl border border-slate-200 animate-fade-up">
+      <!-- Botón Subir al Inicio -->
+      <button (click)="irAlInicio()"
+              type="button"
+              class="w-10 h-10 rounded-xl bg-slate-50 hover:bg-primary hover:text-white text-slate-600 flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 group"
+              title="Subir al inicio">
+        <span class="material-symbols-outlined text-[20px]">vertical_align_top</span>
+      </button>
+
+      <!-- Botón Saltar a Siguiente Pendiente -->
+      @if (totalSinCorrecta() > 0) {
+        <button (click)="irASiguientePendiente()"
+                type="button"
+                class="relative w-10 h-10 rounded-xl bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-700 flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 border border-amber-300 group"
+                title="Saltar a la siguiente pregunta sin marcar ({{ totalSinCorrecta() }} pendientes)">
+          <span class="material-symbols-outlined text-[20px]">pending_actions</span>
+          <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] font-extrabold flex items-center justify-center shadow">
+            {{ totalSinCorrecta() }}
+          </span>
+        </button>
+      }
+
+      <!-- Botón Bajar al Final -->
+      <button (click)="irAlFinal()"
+              type="button"
+              class="w-10 h-10 rounded-xl bg-slate-50 hover:bg-primary hover:text-white text-slate-600 flex items-center justify-center transition-all cursor-pointer shadow-sm active:scale-95 group"
+              title="Bajar al final (Guardar)">
+        <span class="material-symbols-outlined text-[20px]">vertical_align_bottom</span>
+      </button>
+    </div>
+
+    <!-- Barra Inferior de Guardado -->
+    <div class="sticky bottom-4 z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border border-slate-200/80">
+      <div class="flex items-center gap-3">
+        <div class="space-y-0.5">
+          <div class="text-xs text-slate-700 font-bold flex items-center gap-2">
+            <span>Progreso: {{ totalConCorrecta() }} de {{ totalPreguntas() }} marcadas</span>
+            <span class="text-slate-400">({{ porcentajeCompletado() }}%)</span>
+          </div>
+          <!-- Barra de Progreso Visual -->
+          <div class="w-48 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-emerald-500 transition-all duration-300" [style.width.%]="porcentajeCompletado()"></div>
+          </div>
+        </div>
+
+        @if (totalSinCorrecta() > 0) {
+          <span class="text-xs text-amber-700 font-semibold bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">info</span>
+            Faltan {{ totalSinCorrecta() }} por marcar
+          </span>
+        }
+      </div>
+
+      <div class="flex items-center gap-3 self-end sm:self-center">
+        <button (click)="volverAlCatalogo()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-all cursor-pointer">
+          Cancelar
+        </button>
+        <button (click)="guardarEnBaseDeDatos()" class="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+          Guardar Examen en Firestore
+        </button>
+      </div>
+    </div>
+  }
+
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL DE CARGA DE ARCHIVO PDF (ADJUNTAR)   -->
+<!-- ========================================== -->
+<app-modal [abierto]="modalSubida()" titulo="Cargar Examen Oficial en PDF" (cerrar)="cerrarModal()">
+  <div class="space-y-5">
+    <p class="text-xs text-slate-500">
+      Selecciona el cuadernillo de examen en formato PDF. El motor inteligente extraerá las preguntas, módulos y alternativas respetando las columnas de texto.
+    </p>
+
+    <!-- Zona Drag & Drop -->
+    <div (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave($event)"
+         (drop)="onDrop($event)"
+         class="relative border-2 border-dashed rounded-2xl p-8 text-center transition-all flex flex-col items-center justify-center cursor-pointer group"
+         [class]="arrastrando() ? 'border-primary bg-blue-50/50 scale-[1.01]' : 'border-slate-300 hover:border-primary/60 bg-slate-50/40 hover:bg-slate-50'">
+      
+      <input #fileInput type="file" accept=".pdf,application/pdf" (change)="onFileSelected($event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+
+      <div class="w-14 h-14 rounded-2xl bg-blue-50 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform shadow-sm">
+        <span class="material-symbols-outlined text-[32px]">upload_file</span>
+      </div>
+
+      <div class="space-y-1">
+        <p class="text-sm font-bold text-slate-800">
+          Arrastra tu archivo PDF aquí o <span class="text-primary hover:underline">haz clic para buscar</span>
+        </p>
+        <p class="text-xs text-slate-400">
+          Cuadernillos de evaluación en formato PDF (hasta 20 MB)
+        </p>
+      </div>
+    </div>
+
+    <!-- Previsualización del Archivo Seleccionado -->
+    @if (archivo(); as f) {
+      <div class="flex items-center justify-between p-3.5 bg-blue-50/60 border border-blue-200/60 rounded-xl animate-fade-up">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]">picture_as_pdf</span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">{{ f.name }}</div>
+            <div class="text-[11px] text-slate-500">{{ formatBytes(f.size) }} • Listo para extraer</div>
+          </div>
+        </div>
+
+        <button (click)="quitarArchivo()" class="p-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors cursor-pointer shrink-0" title="Quitar archivo">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+          Nombre Identificador del Examen
+        </label>
+        <input [(ngModel)]="nombreExamen" type="text" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-primary transition-all font-semibold" placeholder="Ej: Concurso Ascenso 2025 EBR Inicial" />
+      </div>
+    }
+
+    <!-- Botones de Acción del Modal -->
+    <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+      <button (click)="cerrarModal()" type="button" class="px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors cursor-pointer border border-slate-200/60">
+        Cancelar
+      </button>
+
+      <button (click)="iniciarExtraccion()" [disabled]="!archivo()" type="button" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-bold shadow-sm shadow-primary/20 transition-all active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+        Extraer Preguntas
+      </button>
+    </div>
+  </div>
+</app-modal>
+
+<!-- ========================================== -->
+<!-- MODAL DE EDICIÓN ENRIQUECIDA DE PREGUNTA   -->
+<!-- ========================================== -->
+@if (preguntaEdit(); as pe) {
+  <app-modal [abierto]="preguntaEdit() !== null" [titulo]="'Editar Pregunta ' + pe.numero" [tamano]="'4xl'" (cerrar)="cerrarModalEdicion()">
+    <div class="space-y-5">
+      <!-- Indicador o Alerta de Imagen/Figura -->
+      @if (pe.tieneImagen) {
+        <div class="flex items-start gap-3 p-3.5 bg-amber-50/70 border border-amber-200/80 rounded-xl text-amber-800 text-xs">
+          <span class="material-symbols-outlined text-[20px] text-amber-600 shrink-0">image</span>
+          <div class="space-y-0.5">
+            <span class="font-bold">Elemento visual detectado en esta pregunta</span>
+            <p class="text-amber-700/90 text-[11px] leading-relaxed">
+              El PDF original contiene gráficos, tablas o ilustraciones para esta pregunta. La etiqueta <code>[FIGURA / GRÁFICO / TABLA DETECTADO EN EL PDF]</code> ha sido posicionada en el texto.
+            </p>
+          </div>
+        </div>
+      }
+
+      <!-- Editor Enriquecido del Enunciado -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Enunciado de la Pregunta
+          </label>
+          <div class="flex items-center gap-2">
+            <button (click)="insertarTagGrafico()" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[11px] font-semibold transition-colors cursor-pointer" title="Inserta etiqueta para indicar figura o gráfico">
+              <span class="material-symbols-outlined text-[14px]">add_photo_alternate</span>
+              Insertar Tag de Figura
+            </button>
+            <span class="text-slate-400 text-[10px] font-medium">Editor enriquecido</span>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <app-rich-text-editor [value]="pe.enunciado" [onImageUpload]="subirImagenBanco" (valueChange)="setEnunciadoEdit($event)" />
+        </div>
+      </div>
+
+      <!-- Alternativas / Opciones de Respuesta -->
+      <div class="space-y-3 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Alternativas de Respuesta ({{ pe.alternativas.length }})
+          </label>
+          <button (click)="agregarAlternativaEdit()" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-primary border border-blue-200 text-xs font-bold transition-colors cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            Añadir Alternativa
+          </button>
+        </div>
+
+        <div class="space-y-2.5 max-h-[35vh] overflow-y-auto pr-1">
+          @for (alt of pe.alternativas; track alt.id; let aIdx = $index) {
+            <div class="flex items-center gap-3 p-2.5 rounded-xl border transition-all"
+                 [class]="alt.esCorrecta ? 'bg-emerald-50/70 border-emerald-300 ring-1 ring-emerald-400/20' : 'bg-slate-50/50 border-slate-200/80'">
+              <!-- Selector de Respuesta Correcta -->
+              <label class="relative flex items-center justify-center cursor-pointer p-1 shrink-0" title="Marcar como respuesta correcta">
+                <input type="radio" name="alt_correcta_modal" class="peer sr-only" [checked]="alt.esCorrecta" (change)="setCorrectaEdit(aIdx)" />
+                <div class="w-6 h-6 rounded-full border-2 border-slate-300 peer-checked:border-emerald-600 peer-checked:bg-emerald-600 flex items-center justify-center transition-all shadow-sm">
+                  <span class="material-symbols-outlined text-[14px] text-white opacity-0 peer-checked:opacity-100 font-bold">check</span>
+                </div>
+              </label>
+
+              <!-- Letra de Alternativa -->
+              <span class="w-6 h-6 rounded-md flex items-center justify-center font-extrabold text-xs shrink-0"
+                    [class]="alt.esCorrecta ? 'bg-emerald-200/80 text-emerald-900' : 'bg-slate-200 text-slate-700'">
+                {{ alt.letra }}
+              </span>
+
+              <!-- Campo de Texto de la Alternativa -->
+              <input type="text"
+                     [value]="alt.texto"
+                     (input)="setAlternativaTextoEdit(aIdx, $event)"
+                     placeholder="Texto de la alternativa..."
+                     class="flex-1 bg-white border border-slate-200 px-3 py-1.5 rounded-lg text-xs text-slate-800 focus:outline-none focus:border-primary transition-colors font-medium" />
+
+              <!-- Eliminar Alternativa -->
+              @if (pe.alternativas.length > 2) {
+                <button (click)="eliminarAlternativaEdit(aIdx)" type="button" class="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer shrink-0" title="Eliminar alternativa">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+        <p class="text-[11px] text-slate-400">
+          Haz clic en el círculo para marcar la alternativa correcta oficial.
+        </p>
+      </div>
+
+      <!-- Footer / Botones del Modal -->
+      <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <button (click)="cerrarModalEdicion()" type="button" class="px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors cursor-pointer border border-slate-200/60">
+          Cancelar
+        </button>
+        <button (click)="guardarEdicionPregunta()" type="button" class="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-bold shadow-sm shadow-primary/20 transition-all active:scale-[0.98] cursor-pointer">
+          <span class="material-symbols-outlined text-[16px]">save</span>
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </app-modal>
+}
+
+<!-- ========================================== -->
+<!-- MODAL DE ASIGNACIÓN RÁPIDA DE CLAVE        -->
+<!-- ========================================== -->
+<app-modal [abierto]="modalClaveRapida()"
+           [titulo]="'Asignar Respuesta'"
+           [tamano]="'4xl'"
+           (cerrar)="cerrarModalClaveRapida()">
+  <div class="space-y-4">
+    <!-- Header informativo y resumen de progreso -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl">
+      <div class="space-y-0.5">
+        <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
+          <span>Progreso: {{ totalConCorrecta() }} de {{ totalPreguntas() }} asignadas</span>
+          <span class="text-slate-400">({{ porcentajeCompletado() }}%)</span>
+        </div>
+        <p class="text-[11px] text-slate-500">
+          Selecciona la alternativa correcta para cada pregunta. Los cambios se actualizan en tiempo real.
+        </p>
+      </div>
+
+      @if (totalSinCorrecta() > 0) {
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold shrink-0">
+          <span class="material-symbols-outlined text-[15px] text-amber-600">warning</span>
+          {{ totalSinCorrecta() }} pendientes
+        </span>
+      } @else {
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">
+          <span class="material-symbols-outlined text-[15px] text-emerald-600">check_circle</span>
+          Todas Asignadas
+        </span>
+      }
+    </div>
+
+    <!-- Cuadrícula Compacta de Preguntas -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-[58vh] overflow-y-auto p-1 pr-2">
+      @for (p of preguntas(); track p.numero) {
+        <div class="flex items-center justify-between p-2 rounded-xl border transition-all"
+             [class]="tieneRespuestaCorrecta(p) ? 'bg-emerald-50/60 border-emerald-300 ring-1 ring-emerald-400/20 shadow-xs' : 'bg-white border-slate-200/90 hover:border-slate-300'">
+          
+          <!-- Número de pregunta -->
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-6 h-6 rounded-md font-extrabold text-[11px] flex items-center justify-center shrink-0"
+                  [class]="tieneRespuestaCorrecta(p) ? 'bg-emerald-200 text-emerald-900' : 'bg-slate-100 text-slate-600'">
+              {{ p.numero }}
+            </span>
+            <span class="text-xs font-bold truncate"
+                  [class]="tieneRespuestaCorrecta(p) ? 'text-emerald-950' : 'text-slate-700'">
+              P. {{ p.numero }}
+            </span>
+          </div>
+
+          <!-- Desplegable con Alternativas (A, B, C...) -->
+          <select [value]="getLetraCorrecta(p)"
+                  (change)="setCorrectaPorSelect(p, $event)"
+                  class="bg-white border text-xs font-extrabold rounded-lg px-2 py-1 focus:outline-none transition-colors cursor-pointer"
+                  [class]="tieneRespuestaCorrecta(p) ? 'border-emerald-400 text-emerald-800 focus:border-emerald-600 ring-1 ring-emerald-300/40' : 'border-slate-300 text-slate-400 focus:border-primary'">
+            <option value="">-</option>
+            @for (alt of p.alternativas; track alt.id) {
+              <option [value]="alt.letra">{{ alt.letra }}</option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+
+    <!-- Footer del Modal -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+      <div class="text-xs text-slate-500">
+        @if (totalSinCorrecta() > 0) {
+          <span class="text-amber-700 font-medium flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">info</span>
+            Faltan {{ totalSinCorrecta() }} preguntas por marcar antes de poder guardar el examen.
+          </span>
+        } @else {
+          <span class="text-emerald-700 font-bold flex items-center gap-1">
+            <span class="material-symbols-outlined text-[15px]">check_circle</span>
+            ¡Excelente! Todas las preguntas tienen su respuesta correcta asignada.
+          </span>
+        }
+      </div>
+
+      <button (click)="cerrarModalClaveRapida()"
+              type="button"
+              class="px-5 py-2 rounded-xl bg-primary hover:bg-blue-700 text-white text-xs font-bold shadow-sm shadow-primary/20 transition-all active:scale-[0.98] cursor-pointer text-center">
+        Listo / Cerrar
+      </button>
+    </div>
+  </div>
+</app-modal>
+

@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// examen-docente — Storage: imágenes de enunciados.
+// Denegado por defecto; la subida se realiza mediante URL firmada generada por una Function.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /examenes/{examenId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.rol == 'admin';
+    }
+    match /banco_preguntas/{examenId}/{allPaths=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.token.rol == 'admin';
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

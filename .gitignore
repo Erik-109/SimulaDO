@@ -1,0 +1,38 @@
+# Dependencias
+node_modules/
+
+# Build / compilados
+dist/
+lib/
+out-tsc/
+.angular/
+*.tsbuildinfo
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# Credenciales / secretos
+serviceAccount*.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log
+
+# Editores / sistema
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,26 @@
+@if (abierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md"
+       (click)="cerrar.emit()">
+    <div class="relative w-full bg-white rounded-2xl shadow-2xl flex flex-col border border-slate-200 animate-fade-up max-h-[90vh]"
+         [class]="tamano() === '4xl' ? 'max-w-4xl' : tamano() === '5xl' ? 'max-w-5xl' : tamano() === '3xl' ? 'max-w-3xl' : 'max-w-2xl'"
+         (click)="$event.stopPropagation()">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between p-6 border-b border-slate-100 bg-slate-50/50 rounded-t-2xl shrink-0">
+        <h3 class="text-xl font-bold tracking-tight text-slate-900">
+          {{ titulo() }}
+        </h3>
+        <button aria-label="Cerrar"
+                class="w-8 h-8 rounded-full bg-white border border-slate-200 hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition-colors cursor-pointer shadow-sm"
+                (click)="cerrar.emit()" type="button">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 overflow-y-auto">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

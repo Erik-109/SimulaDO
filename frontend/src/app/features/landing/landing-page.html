@@ -1,0 +1,124 @@
+<div
+  class="relative flex min-h-screen flex-col bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 antialiased selection:bg-primary selection:text-white">
+
+  <!-- HEADER -->
+  <header
+    class="fixed top-0 left-0 right-0 w-full z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 shadow-xs">
+    <div class="h-16 sm:h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between">
+      <a class="flex items-center gap-2 group cursor-pointer hover:opacity-90 transition-opacity" routerLink="/"
+        title="Inicio">
+        <img src="assets/logo.png" alt="Logo"
+          class="h-8 sm:h-10 w-auto max-w-[150px] sm:max-w-[180px] object-contain" />
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-4">
+        <a routerLink="/login"
+          class="hidden sm:inline-flex items-center px-4 py-2 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary rounded-xl transition-all">
+          Iniciar Sesión
+        </a>
+        <a routerLink="/login"
+          class="inline-flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-white bg-primary hover:bg-blue-700 rounded-xl shadow-md hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
+          Ingresar al Sistema
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="w-full pt-16 sm:pt-20 flex-1 flex flex-col">
+    <!-- HERO SECTION -->
+    <section class="relative w-full overflow-hidden pt-12 sm:pt-16 md:pt-20 pb-16 sm:pb-24 lg:pb-28">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col items-center text-center">
+
+        <!-- Badge pill -->
+        <div
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 border border-blue-200/60 dark:border-blue-800/60 text-blue-700 dark:text-blue-300 text-xs font-bold mb-6 shadow-xs">
+          <span class="material-symbols-outlined text-[16px]">verified</span>
+          <span>Plataforma Oficial de Simulacros Docentes</span>
+        </div>
+
+        <!-- Titulo -->
+        <h1
+          class="text-3xl sm:text-4xl md:text-5xl lg:text-[46px] font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight sm:leading-snug md:leading-[54px] max-w-4xl">
+          La plataforma integral para crear, supervisar y evaluar exámenes con
+          <span class="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">rigor
+            académico</span>
+        </h1>
+
+        <!-- Subtitulo -->
+        <p
+          class="text-sm sm:text-base md:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mt-4 sm:mt-5 mb-8 sm:mb-10 leading-relaxed font-normal">
+          Diseñada para docentes e instituciones que buscan modernizar sus procesos de evaluación: exámenes por módulos,
+          temporizador en tiempo real y resultados automáticos.
+        </p>
+
+        <!-- Botones CTA -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto">
+          <a routerLink="/login"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 rounded-xl bg-primary hover:bg-blue-700 text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-[0.98] transition-all cursor-pointer">
+            <span>Ingresar al Sistema</span>
+          </a>
+          <button
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3.5 rounded-xl bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 font-bold text-sm shadow-xs active:scale-[0.98] transition-all cursor-pointer"
+            type="button" (click)="scrollTo('#caracteristicas')">
+            <span class="material-symbols-outlined text-[18px] text-primary">info</span>
+            <span>Ver Características</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARACTERISTICAS -->
+    <section id="caracteristicas"
+      class="w-full py-16 sm:py-20 bg-white dark:bg-slate-800/50 border-t border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
+          <span
+            class="inline-block text-xs font-bold text-primary dark:text-blue-400 uppercase tracking-widest bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full mb-3">
+            Estructura Académica Robusta
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Herramientas diseñadas para el éxito docente
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 text-left">
+          @for (c of caracteristicas; track c.titulo) {
+          <div
+            class="p-6 sm:p-7 rounded-2xl bg-slate-50 dark:bg-slate-800/90 shadow-xs hover:shadow-md transition-all flex flex-col border border-slate-200/80 dark:border-slate-700 group hover:-translate-y-0.5">
+            <div
+              class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-300 flex items-center justify-center mb-4 transition-colors group-hover:bg-primary group-hover:text-white">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path [attr.d]="c.icono" />
+              </svg>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 leading-tight">{{ c.titulo }}
+            </h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal">
+              {{ c.descripcion }}
+            </p>
+          </div>
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="w-full bg-white dark:bg-slate-900 py-6 border-t border-slate-200 dark:border-slate-800">
+    <div
+      class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 text-center sm:text-left">
+      <div class="flex items-center gap-2 justify-center sm:justify-start">
+        <span class="material-symbols-outlined text-[18px] text-primary">verified_user</span>
+        <span>© 2026 Grupo Educa Inc. Todos los derechos reservados.</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+        <a class="hover:text-primary transition-colors" href="#">Términos de servicio</a>
+        <a class="hover:text-primary transition-colors" href="https://wa.link/w5b7r3" target="_blank"
+          rel="noopener">Soporte técnico</a>
+      </div>
+    </div>
+  </footer>
+</div>

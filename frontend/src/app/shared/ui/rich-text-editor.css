@@ -1,0 +1,159 @@
+/* Estilos propios del editor enriquecido (Quill) */
+.ql-toolbar.ql-snow,
+.ql-container.ql-snow {
+  border-color: #e2e8f0 !important;
+  font-family: inherit;
+}
+
+.ql-toolbar.ql-snow {
+  border-top-left-radius: 0.75rem;
+  border-top-right-radius: 0.75rem;
+  background: #f8fafc;
+}
+
+.ql-toolbar.ql-snow .ql-stroke {
+  stroke: #475569;
+}
+
+.ql-toolbar.ql-snow .ql-fill {
+  fill: #475569;
+}
+
+.ql-toolbar.ql-snow .ql-picker {
+  color: #475569;
+}
+
+.ql-toolbar.ql-snow button:hover .ql-stroke,
+.ql-toolbar.ql-snow button.ql-active .ql-stroke {
+  stroke: #2563eb;
+}
+
+.ql-toolbar.ql-snow button:hover .ql-fill,
+.ql-toolbar.ql-snow button.ql-active .ql-fill {
+  fill: #2563eb;
+}
+
+.ql-container.ql-snow {
+  border-bottom-left-radius: 0.75rem;
+  border-bottom-right-radius: 0.75rem;
+  background: #ffffff;
+  color: #0f172a !important;
+  font-size: 0.95rem;
+}
+
+.ql-editor {
+  color: #0f172a !important;
+  min-height: 120px;
+}
+
+.ql-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: outline 0.15s;
+}
+
+.ql-editor img:hover {
+  outline: 2px solid #3b82f6;
+}
+
+/* Resizer Overlay */
+.image-resizer-overlay {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed #2563eb;
+  border-radius: 4px;
+  z-index: 50;
+  box-sizing: border-box;
+}
+
+.image-resizer-overlay .resize-handle {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: #2563eb;
+  border: 2px solid #ffffff;
+  border-radius: 2px;
+  pointer-events: auto;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  z-index: 51;
+}
+
+.image-resizer-overlay .resize-handle.handle-nw {
+  top: -6px;
+  left: -6px;
+  cursor: nwse-resize;
+}
+
+.image-resizer-overlay .resize-handle.handle-ne {
+  top: -6px;
+  right: -6px;
+  cursor: nesw-resize;
+}
+
+.image-resizer-overlay .resize-handle.handle-sw {
+  bottom: -6px;
+  left: -6px;
+  cursor: nesw-resize;
+}
+
+.image-resizer-overlay .resize-handle.handle-se {
+  bottom: -6px;
+  right: -6px;
+  cursor: nwse-resize;
+}
+
+.image-resizer-toolbar {
+  position: absolute;
+  top: -38px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #0f172a;
+  color: #ffffff;
+  padding: 3px 6px;
+  border-radius: 6px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+  pointer-events: auto;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 52;
+}
+
+.image-resizer-toolbar button {
+  background: transparent;
+  color: #f1f5f9;
+  border: none;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.image-resizer-toolbar button:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+.image-resizer-toolbar .separator {
+  width: 1px;
+  height: 14px;
+  background: #475569;
+  margin: 0 2px;
+}
+
+.ql-snow .ql-editor.ql-blank::before {
+  color: #94a3b8 !important;
+  font-style: normal;
+}
+
+.ql-snow .ql-picker-options {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}

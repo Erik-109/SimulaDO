@@ -1,0 +1,333 @@
+<div class="space-y-4 animate-fade-up flex flex-col">
+  <!-- 1. Header Unificado con Indicadores Informativos (No clicables, un solo bloque compacto) -->
+  <div class="bg-white rounded-xl px-5 py-3.5 shadow-xs border border-slate-200/60 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <!-- Left: Título, Badge de Rol e Indicadores Informativos -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2 mr-1">
+        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Gestión de Usuarios</h1>
+        <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider uppercase bg-blue-100 text-blue-700">ADMIN</span>
+      </div>
+
+      <!-- Divisor vertical discreto en pantallas sm+ -->
+      <div class="hidden sm:block h-5 w-px bg-slate-200"></div>
+
+      <!-- Indicadores Informativos (Puramente visuales, sin eventos clic ni llamadas a la API) -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Indicador Todos -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-medium border border-blue-100 select-none" title="Total de usuarios registrados">
+          <span class="material-symbols-outlined text-[15px] text-blue-500">group</span>
+          <span>Todos: <strong class="text-blue-900 font-bold ml-0.5">{{ total }}</strong></span>
+        </div>
+
+        <!-- Indicador Admins -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium border border-indigo-100 select-none" title="Total de administradores">
+          <span class="material-symbols-outlined text-[15px] text-indigo-500">admin_panel_settings</span>
+          <span>Admins: <strong class="text-indigo-900 font-bold ml-0.5">{{ admins }}</strong></span>
+        </div>
+
+        <!-- Indicador Docentes -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100 select-none" title="Total de docentes">
+          <span class="material-symbols-outlined text-[15px] text-emerald-500">school</span>
+          <span>Docentes: <strong class="text-emerald-900 font-bold ml-0.5">{{ docentes }}</strong></span>
+        </div>
+
+        <!-- Indicador Inactivos -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-medium border border-rose-100 select-none" title="Total de usuarios inactivos">
+          <span class="material-symbols-outlined text-[15px] text-rose-500">person_off</span>
+          <span>Inactivos: <strong class="text-rose-900 font-bold ml-0.5">{{ inactivos }}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Action Buttons -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <button type="button" class="flex items-center gap-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 px-3.5 py-2 rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[16px] text-slate-500">file_download</span>
+        Exportar
+      </button>
+      <button type="button" (click)="abrirNuevo()" class="flex items-center gap-1.5 bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shadow-xs transition-all active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[18px]">person_add</span>
+        Nuevo Usuario
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Filter Control Bar con Botón Buscar -->
+  <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200/60">
+    <div class="flex flex-wrap items-center gap-3">
+      <!-- Text Filter Input (Menos ancho) -->
+      <div class="relative w-full sm:w-64 md:w-72 lg:w-80 shrink-0">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-[18px]">search</span>
+        <input class="w-full bg-slate-50 border border-slate-200 pl-9 pr-3 py-2 text-sm text-slate-800 rounded-lg focus:outline-none focus:bg-white focus:border-primary transition-all placeholder:text-slate-400"
+               placeholder="Buscar por nombre, celular o DNI..."
+               type="text"
+               [value]="textoFiltro()"
+               (input)="textoFiltro.set($any($event.target).value)"
+               (keydown.enter)="buscar()" />
+      </div>
+      
+      <!-- Rol Select Combo -->
+      <div class="relative w-full sm:w-44 shrink-0">
+        <select class="w-full bg-slate-50 border border-slate-200 py-2 pl-3 pr-8 rounded-lg text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:bg-white focus:border-primary cursor-pointer transition-colors"
+                [value]="rolFiltro()"
+                (change)="rolFiltro.set($any($event.target).value)">
+          <option value="todos">Rol (Todos)</option>
+          <option value="docente">Docente</option>
+          <option value="admin">Administrador</option>
+        </select>
+        <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px] pointer-events-none">expand_more</span>
+      </div>
+      
+      <!-- Estado Select Combo (En lugar del botón de Filtros) -->
+      <div class="relative w-full sm:w-44 shrink-0">
+        <select class="w-full bg-slate-50 border border-slate-200 py-2 pl-3 pr-8 rounded-lg text-sm font-medium text-slate-700 appearance-none focus:outline-none focus:bg-white focus:border-primary cursor-pointer transition-colors"
+                [value]="estadoFiltro()"
+                (change)="estadoFiltro.set($any($event.target).value)">
+          <option value="todos">Estado (Todos)</option>
+          <option value="activo">Solo Activos</option>
+          <option value="inactivo">Solo Inactivos</option>
+        </select>
+        <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px] pointer-events-none">expand_more</span>
+      </div>
+
+      <!-- Botón Buscar -->
+      <button type="button"
+              (click)="buscar()"
+              class="flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-primary hover:bg-blue-700 text-white text-sm font-semibold transition-all active:scale-[0.98] shadow-sm shadow-blue-600/20 shrink-0">
+        <span class="material-symbols-outlined text-[18px]">search</span>
+        Buscar
+      </button>
+
+      <!-- Botón Limpiar si hay filtros aplicados -->
+      @if (hayFiltrosActivos()) {
+        <button type="button"
+                (click)="limpiarFiltros()"
+                class="flex items-center gap-1 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium transition-colors shrink-0"
+                title="Restablecer filtros">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+          Limpiar
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="text-sm text-red-600">{{ error() }}</p>
+  }
+
+  <!-- 4. Main Table / List Card -->
+  <div class="bg-white rounded-xl shadow-sm border border-slate-200/60 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse min-w-[760px]">
+        <thead>
+          <tr class="bg-slate-50/90 border-b border-slate-200 text-slate-400 text-[11px] font-semibold uppercase tracking-wider">
+            <th class="py-2.5 px-3 text-center w-12">#</th>
+            <th class="py-2.5 px-4">Datos Personales</th>
+            <th class="py-2.5 px-4">Contacto</th>
+            <th class="py-2.5 px-4">Rol y Nivel</th>
+            <th class="py-2.5 px-4">Estado</th>
+            <th class="py-2.5 px-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs text-slate-700">
+          @if (cargando()) {
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400">
+                <div class="flex items-center justify-center gap-2">
+                  <span class="material-symbols-outlined animate-spin text-[18px]">refresh</span>
+                  Cargando usuarios...
+                </div>
+              </td>
+            </tr>
+          } @else if (items().length === 0) {
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400">
+                @if (hayFiltrosActivos()) {
+                  No se encontraron usuarios con los filtros aplicados.
+                } @else {
+                  Sin usuarios registrados.
+                }
+              </td>
+            </tr>
+          }
+          
+          @for (u of items(); track u.id; let i = $index) {
+            <tr class="hover:bg-slate-50/60 transition-colors group">
+              <!-- 1. Numerador correlativo -->
+              <td class="py-2.5 px-3 text-center font-semibold text-slate-400 whitespace-nowrap text-xs">
+                {{ (page() - 1) * pageSize() + i + 1 }}
+              </td>
+
+              <!-- 2. Datos personales (sin avatar circular para ahorrar altura) -->
+              <td class="py-2.5 px-4">
+                <div class="font-semibold text-slate-900 leading-tight">
+                  {{ (u.nombres + ' ' + (u.apellidos ?? '')).trim() }}
+                </div>
+                <div class="text-[11px] text-slate-400 leading-tight mt-0.5">
+                  DNI: {{ u.dni || '—' }} | ID: {{ u.id }}
+                </div>
+              </td>
+
+              <!-- 3. Contacto -->
+              <td class="py-2.5 px-4 whitespace-nowrap">
+                <div class="font-medium text-slate-800">{{ u.celular || '—' }}</div>
+              </td>
+
+              <!-- 4. Rol y Nivel -->
+              <td class="py-2.5 px-4 whitespace-nowrap">
+                <span class="font-medium text-slate-800 capitalize">{{ u.rol }}</span>
+                @if (u.nivel) {
+                  <span class="text-[11px] text-slate-400 capitalize"> · {{ u.nivel }}</span>
+                }
+              </td>
+
+              <!-- 5. Estado -->
+              <td class="py-2.5 px-4 whitespace-nowrap">
+                @if (u.estado === 'activo') {
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-medium border border-emerald-200/60">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Activo
+                  </span>
+                } @else {
+                  <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[11px] font-medium border border-red-200/60">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    Inactivo
+                  </span>
+                }
+              </td>
+
+              <!-- 6. Acciones convertidas a iconos compactos -->
+              <td class="py-2.5 px-4 text-right whitespace-nowrap">
+                <div class="flex items-center justify-end gap-1">
+                  <a [routerLink]="['/admin/usuarios', u.id, 'detalle']"
+                     class="w-7 h-7 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 flex items-center justify-center transition-colors cursor-pointer"
+                     title="Ver detalle del usuario">
+                    <span class="material-symbols-outlined text-[16px]">visibility</span>
+                  </a>
+                  
+                  <button type="button"
+                          (click)="eliminar(u)"
+                          class="w-7 h-7 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 flex items-center justify-center transition-colors cursor-pointer"
+                          title="Eliminar usuario">
+                    <span class="material-symbols-outlined text-[16px]">delete</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 5. Table Pagination Footer -->
+    <div class="px-5 py-4 bg-slate-50/70 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <div>
+        @if (totalFiltrados() > 0) {
+          <span>Mostrando <span class="font-bold text-slate-900">{{ inicioRegistro }}</span> a <span class="font-bold text-slate-900">{{ finRegistro }}</span> de <span class="font-bold text-slate-900">{{ totalFiltrados() }}</span> usuarios</span>
+        } @else {
+          <span>0 resultados</span>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <div class="flex items-center gap-2">
+          <button type="button"
+                  (click)="cambiarPagina(page() - 1)"
+                  [disabled]="page() <= 1"
+                  class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs cursor-pointer"
+                  title="Página anterior">
+            <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+            <span>Anterior</span>
+          </button>
+
+          <span class="px-2.5 py-1 rounded-md bg-white border border-slate-200 font-semibold text-slate-800 shadow-xs">
+            {{ page() }} / {{ totalPages() }}
+          </span>
+
+          <button type="button"
+                  (click)="cambiarPagina(page() + 1)"
+                  [disabled]="page() >= totalPages()"
+                  class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:pointer-events-none transition-all shadow-xs cursor-pointer"
+                  title="Página siguiente">
+            <span>Siguiente</span>
+            <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<app-modal [abierto]="open()" [titulo]="formEdicion() ? 'Editar usuario' : 'Nuevo usuario'" (cerrar)="open.set(false)">
+  <form [formGroup]="form" class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="md:col-span-2 space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Nombres <span class="text-red-500">*</span></label>
+        <input class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all" formControlName="nombres" />
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Apellidos (opcional)</label>
+        <input class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all" formControlName="apellidos" />
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">DNI (opcional)</label>
+        <input class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all" formControlName="dni" />
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Celular / Teléfono <span class="text-red-500">*</span></label>
+        <input class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all" formControlName="celular" maxlength="9" inputmode="numeric" [readOnly]="formEdicion()" />
+      </div>
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Nivel Educativo</label>
+        <div class="relative">
+          <select class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all appearance-none cursor-pointer" formControlName="nivel">
+            <option value="">— (Ninguno)</option>
+            <option value="inicial">Inicial</option>
+            <option value="primaria">Primaria</option>
+            <option value="secundaria">Secundaria</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+        </div>
+      </div>
+      <div class="md:col-span-2 space-y-1.5">
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Rol en Sistema</label>
+        <div class="relative">
+          <select class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all appearance-none cursor-pointer" formControlName="rol" [attr.disabled]="formEdicion() ? true : null">
+            <option value="docente">Docente</option>
+            <option value="admin">Administrador</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">expand_more</span>
+        </div>
+      </div>
+      
+      <div class="md:col-span-2 mt-4 pt-4 border-t border-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 class="text-sm font-semibold text-slate-800">Credenciales de Acceso</h4>
+          @if (formEdicion()) {
+            <span class="text-[11px] text-slate-400 font-medium">Contraseña opcional si no deseas cambiarla</span>
+          }
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Usuario (login) <span class="text-red-500">*</span></label>
+            <input class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all font-medium" formControlName="usuario" placeholder="Ej: docente123" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">
+              {{ formEdicion() ? 'Nueva Contraseña' : 'Contraseña' }}
+              @if (!formEdicion()) {
+                <span class="text-red-500">*</span>
+              }
+            </label>
+            <input class="w-full bg-slate-50 border border-slate-200 px-4 py-2.5 rounded-lg text-slate-900 text-sm focus:bg-white focus:outline-none focus:border-primary transition-all" type="password" formControlName="password" [placeholder]="formEdicion() ? 'Dejar en blanco para mantener' : 'Mínimo 4 caracteres'" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+  
+  <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-slate-100">
+    <button class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors" type="button" (click)="open.set(false)">Cancelar</button>
+    <button class="px-5 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-blue-700 transition-colors shadow-sm" type="button" (click)="guardar()">Guardar Usuario</button>
+  </div>
+</app-modal>

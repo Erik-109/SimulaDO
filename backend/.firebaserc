@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "simulacro-docente-qa",
+    "qa": "simulacro-docente-qa",
+    "production": "simulacro-docente"
+  }
+}
