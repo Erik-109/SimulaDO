@@ -1,0 +1,82 @@
+{
+  "examen": {
+    "id": "EXM-2026-0001",
+    "nombre": "Simulacro Nacional de Nombramiento Docente 2026 - Ejemplo",
+    "descripcion": "Simulacro de prueba versionado para validación en entorno local y QA.",
+    "fechaApertura": "2026-05-01T08:00:00.000Z",
+    "duracionMinutos": 60,
+    "modalidadPuntaje": "modulo",
+    "constanteExamen": null,
+    "numIntentos": 1,
+    "estado": "publicado",
+    "urlExamen": null,
+    "urlSolucionario": null,
+    "eliminado": false,
+    "modulos": [
+      {
+        "id": "MOD-2026-0001",
+        "nombre": "Comprensión Lectora",
+        "orden": 1,
+        "constante": 2.0
+      },
+      {
+        "id": "MOD-2026-0002",
+        "nombre": "Conocimientos Pedagógicos",
+        "orden": 2,
+        "constante": 2.5
+      }
+    ]
+  },
+  "preguntas": [
+    {
+      "id": "PRE-2026-0001",
+      "moduloId": "MOD-2026-0001",
+      "orden": 1,
+      "enunciado": "<p>Según el enfoque comunicativo textual, ¿cuál es el propósito principal de la lectura en el aula?</p>",
+      "imagenes": [],
+      "eliminado": false,
+      "alternativas": [
+        {
+          "id": "ALT-2026-0001",
+          "texto": "Memorizar reglas ortográficas de forma aislada.",
+          "esCorrecta": false
+        },
+        {
+          "id": "ALT-2026-0002",
+          "texto": "Construir significados a partir de textos reales en situaciones comunicativas.",
+          "esCorrecta": true
+        },
+        {
+          "id": "ALT-2026-0003",
+          "texto": "Evaluar únicamente la velocidad de lectura oral.",
+          "esCorrecta": false
+        }
+      ]
+    },
+    {
+      "id": "PRE-2026-0002",
+      "moduloId": "MOD-2026-0002",
+      "orden": 2,
+      "enunciado": "<p>Un docente observa que sus estudiantes tienen dificultades para justificar sus respuestas en resolución de problemas. ¿Qué acción favorece la retroalimentación formativa?</p>",
+      "imagenes": [],
+      "eliminado": false,
+      "alternativas": [
+        {
+          "id": "ALT-2026-0004",
+          "texto": "Entregar directamente la solución correcta sin mediar preguntas.",
+          "esCorrecta": false
+        },
+        {
+          "id": "ALT-2026-0005",
+          "texto": "Formular preguntas orientadoras que lleven al estudiante a reflexionar sobre su procedimiento.",
+          "esCorrecta": true
+        },
+        {
+          "id": "ALT-2026-0006",
+          "texto": "Asignar una calificación desaprobatoria inmediata.",
+          "esCorrecta": false
+        }
+      ]
+    }
+  ]
+}

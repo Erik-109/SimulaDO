@@ -1,0 +1,116 @@
+name: CI/CD SimulaDO
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Entorno destino de despliegue"
+        required: true
+        default: "qa"
+        type: choice
+        options:
+          - qa
+          - production
+
+jobs:
+  backend-quality-and-tests:
+    name: Backend Build, DDD Lint & Jest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify DDD module boundaries (dependency-cruiser)
+        run: npm run depcruise
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Run Jest unit tests
+        run: npm test
+
+  frontend-build:
+    name: Frontend Angular 22 Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Angular (QA configuration)
+        run: npm run build:qa
+
+  deploy-firebase:
+    name: Deploy to Firebase (QA / Production)
+    needs: [backend-quality-and-tests, frontend-build]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install backend & frontend dependencies
+        run: |
+          cd backend && npm ci
+          cd ../frontend && npm ci
+
+      - name: Build frontend for target environment
+        working-directory: frontend
+        run: |
+          if [ "${{ github.ref }}" == "refs/heads/main" ]; then
+            npm run build:prod
+          else
+            npm run build:qa
+          fi
+
+      - name: Deploy to Firebase QA
+        if: github.ref == 'refs/heads/develop' && secrets.FIREBASE_TOKEN != ''
+        working-directory: backend
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: npm run deploy:qa
+
+      - name: Deploy to Firebase Production
+        if: github.ref == 'refs/heads/main' && secrets.FIREBASE_TOKEN != ''
+        working-directory: backend
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: npm run deploy:prod
