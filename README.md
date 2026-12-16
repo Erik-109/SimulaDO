@@ -7,7 +7,7 @@ Plataforma integral para gestión y rendición de simulacros de examen docente.
 
 ---
 
-## 🚀 ¿Cómo trabajar con los entornos?
+## ¿Cómo trabajar con los entornos?
 
 El proyecto cuenta con 3 entornos completamente aislados:
 
@@ -17,7 +17,7 @@ El proyecto cuenta con 3 entornos completamente aislados:
 
 ---
 
-### 💻 1. Desarrollo Local (Frontend y Backend locales conectados a Firebase QA)
+### 1. Desarrollo Local (Frontend y Backend locales conectados a Firebase QA)
 
 Para desarrollar y probar nuevas funcionalidades en tu máquina:
 
@@ -37,14 +37,14 @@ npm run start
 - Inicia la aplicación en `http://localhost:4200`.
 - Consume el backend local (`http://localhost:3000`) y autentica contra Firebase QA.
 
-#### 🔑 Credenciales iniciales de acceso (QA):
+#### Credenciales iniciales de acceso (QA):
 - **Usuario:** `admin`
 - **Contraseña:** `admin123`
 - **Email interno:** `admin@examen-docente.app`
 
 ---
 
-### ☁️ 2. Despliegue a la Nube
+### 2. Despliegue a la Nube
 
 #### Desplegar a Calidad (QA):
 Compila y sube Cloud Functions, Hosting, Storage y Reglas de seguridad al proyecto **`simulacro-docente-qa`**:
@@ -62,7 +62,7 @@ npm run deploy:prod
 
 ---
 
-### 🛠️ Comandos de utilidad adicionales
+### Comandos de utilidad adicionales
 
 #### Crear o actualizar usuario Admin:
 - En QA: `cd backend && npm run seed:admin:qa`
